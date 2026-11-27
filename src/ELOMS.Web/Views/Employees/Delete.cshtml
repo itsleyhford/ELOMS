@@ -1,0 +1,30 @@
+@model Employee
+@{
+    ViewData["Title"] = "Delete Employee";
+    var hasHistory = (bool)ViewData["HasHistory"]!;
+}
+<div class="page-header"><h1>Delete Employee</h1></div>
+<div class="card p-4" style="max-width: 720px" data-test="delete-confirm">
+    <p>Are you sure you want to remove <strong data-test="delete-name">@Model.FullName</strong> (@Model.EmployeeNo, @Model.Department?.Name)?</p>
+    @if (hasHistory)
+    {
+        <div class="alert alert-info" data-test="delete-warning">
+            <i class="bi bi-info-circle"></i>
+            This employee already has leave, overtime or undertime requests. To keep the request history complete,
+            the record will be <strong>deactivated</strong> (marked inactive and unable to log in) instead of being deleted.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning" data-test="delete-warning">
+            This employee has no request history, so the record, the login account and the leave balances will be
+            <strong>permanently deleted</strong>. Employees who are managers of others are deactivated instead.
+        </div>
+    }
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger" data-test="delete-confirm-button">
+            <i class="bi bi-trash"></i> @(hasHistory ? "Deactivate" : "Delete")
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary" data-test="delete-cancel">Cancel</a>
+    </form>
+</div>

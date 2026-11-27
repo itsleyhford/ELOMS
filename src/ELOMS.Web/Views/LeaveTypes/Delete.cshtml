@@ -1,0 +1,21 @@
+@model LeaveType
+@{
+    ViewData["Title"] = "Delete Leave Type";
+    var inUse = (bool)ViewData["InUse"]!;
+}
+<div class="page-header"><h1>Delete Leave Type</h1></div>
+<div class="card p-4" style="max-width: 640px" data-test="delete-confirm">
+    <p>Are you sure you want to delete the leave type <strong data-test="delete-name">@Model.Name</strong>?</p>
+    @if (inUse)
+    {
+        <div class="alert alert-warning" data-test="delete-warning">This leave type is used by existing leave requests, so it cannot be deleted.</div>
+    }
+    else
+    {
+        <div class="alert alert-info" data-test="delete-warning">The yearly balances of this leave type will also be removed.</div>
+    }
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger" disabled="@inUse" data-test="delete-confirm-button"><i class="bi bi-trash"></i> Delete</button>
+        <a asp-action="Index" class="btn btn-outline-secondary" data-test="delete-cancel">Cancel</a>
+    </form>
+</div>

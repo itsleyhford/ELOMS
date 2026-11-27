@@ -1,0 +1,20 @@
+@model LeaveType
+<div asp-validation-summary="All" class="alert alert-danger py-2"></div>
+<div class="mb-3">
+    <label asp-for="Name" class="form-label required"></label>
+    <input asp-for="Name" class="form-control" data-test="leavetype-name-input" />
+    <span asp-validation-for="Name" class="text-danger small" data-test="error-Name"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DefaultDaysPerYear" class="form-label required"></label>
+    <input asp-for="DefaultDaysPerYear" type="number" step="0.5" min="0" max="365" class="form-control" data-test="leavetype-days-input" />
+    <span asp-validation-for="DefaultDaysPerYear" class="text-danger small" data-test="error-DefaultDaysPerYear"></span>
+</div>
+<div class="form-check mb-2">
+    <input asp-for="IsPaid" class="form-check-input" data-test="leavetype-paid-input" />
+    <label asp-for="IsPaid" class="form-check-label"></label>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="RequiresAttachment" class="form-check-input" data-test="leavetype-attachment-input" />
+    <label asp-for="RequiresAttachment" class="form-check-label"></label>
+</div>

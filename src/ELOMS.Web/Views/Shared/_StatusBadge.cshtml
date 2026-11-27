@@ -1,0 +1,12 @@
+@model RequestStatus
+@{
+    // Pending = warning, Approved = success, Rejected = danger, Cancelled = secondary (CLAUDE.md §6).
+    var css = Model switch
+    {
+        RequestStatus.Pending => "text-bg-warning",
+        RequestStatus.Approved => "text-bg-success",
+        RequestStatus.Rejected => "text-bg-danger",
+        _ => "text-bg-secondary"
+    };
+}
+<span class="badge @css" data-test="status-badge">@Model</span>

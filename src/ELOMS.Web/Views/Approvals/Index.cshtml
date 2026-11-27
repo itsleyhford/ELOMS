@@ -1,0 +1,87 @@
+@model PagedResult<HistoryItemViewModel>
+@{
+    ViewData["Title"] = "Approvals";
+    var kind = ViewData["Kind"] as RequestKind?;
+    var aiEnabled = (bool)ViewData["AiEnabled"]!;
+}
+<div class="page-header">
+    <div>
+        <h1>Pending Approvals</h1>
+        <p class="text-muted mb-0">@(User.IsAdmin() ? "All departments" : "Employees in your department") · <span data-test="approvals-count">@Model.TotalCount</span> pending</p>
+    </div>
+</div>
+
+<form method="get" class="card p-3 mb-3">
+    <div class="row g-2">
+        <div class="col-md-3">
+            <select name="kind" class="form-select" data-test="approvals-filter-kind">
+                <option value="">All request types</option>
+                @foreach (var k in Enum.GetValues<RequestKind>())
+                {
+                    <option value="@k" selected="@(kind == k)">@k</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6"><input name="search" value="@ViewData["Search"]" class="form-control" placeholder="Search employee or reason" data-test="approvals-search" /></div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary flex-fill" data-test="approvals-search-submit"><i class="bi bi-search"></i> Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+</form>
+
+@if (!aiEnabled)
+{
+    <div class="alert alert-light border small" data-test="ai-unavailable"><i class="bi bi-stars"></i> AI summaries are not available right now (no API key configured). Approvals work normally.</div>
+}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table mb-0" data-test="approvals-table">
+            <thead class="table-light">
+                <tr><th>Type</th><th>Employee</th><th>Request</th><th>Reason</th><th>Status</th><th style="min-width: 260px">Decision</th></tr>
+            </thead>
+            <tbody>
+                @if (!Model.Items.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4" data-test="empty-row">No pending requests. 🎉</td></tr>
+                }
+                @foreach (var r in Model.Items)
+                {
+                    <tr data-test="approval-row" data-request-key="@r.Key" data-kind="@r.Kind" data-id="@r.Id">
+                        <td><span class="badge text-bg-light border">@r.Kind</span></td>
+                        <td><div class="fw-semibold" data-test="approval-employee">@r.EmployeeName</div><small class="text-muted">@r.DepartmentName</small></td>
+                        <td><small>@r.Summary</small><div class="text-muted small">Filed @r.FiledAt.ToString("MMM d, yyyy")</div></td>
+                        <td data-test="approval-reason">@r.Reason</td>
+                        <td data-test="approval-status"><partial name="_StatusBadge" model="r.Status" /></td>
+                        <td>
+                            <div data-test="approval-actions">
+                                <input type="text" class="form-control form-control-sm mb-2" placeholder="Remarks (required to reject)" maxlength="500" data-test="approval-remarks" />
+                                <div class="d-flex gap-1 flex-wrap">
+                                    <button type="button" class="btn btn-sm btn-success" data-action="approve" data-test="approval-approve"><i class="bi bi-check-lg"></i> Approve</button>
+                                    <button type="button" class="btn btn-sm btn-danger" data-action="reject" data-test="approval-reject"><i class="bi bi-x-lg"></i> Reject</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-action="summary" data-test="approval-ai-summary" disabled="@(!aiEnabled)" title="@(aiEnabled ? "AI summary" : "AI is not configured")"><i class="bi bi-stars"></i> AI summary</button>
+                                </div>
+                            </div>
+                            <div class="text-danger small mt-1" data-test="approval-error"></div>
+                            <div class="text-success small mt-1" data-test="approval-result"></div>
+                            <div class="ai-summary small bg-light border rounded p-2 mt-2 d-none" data-test="approval-ai-text"></div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pager" model="(Model.Page, Model.TotalPages, Model.TotalCount)" />
+
+@section Scripts {
+    <script>
+        window.elomsApprovalUrls = {
+            approve: '@Url.Action("Approve")',
+            reject: '@Url.Action("Reject")',
+            summary: '@Url.Action("Summary")'
+        };
+    </script>
+    <script src="~/js/approvals.js" asp-append-version="true"></script>
+}

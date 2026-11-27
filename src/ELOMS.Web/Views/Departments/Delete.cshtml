@@ -1,0 +1,20 @@
+@model Department
+@{
+    ViewData["Title"] = "Delete Department";
+    var hasEmployees = Model.Employees.Any();
+}
+<div class="page-header"><h1>Delete Department</h1></div>
+<div class="card p-4" style="max-width: 640px" data-test="delete-confirm">
+    <p>Are you sure you want to delete the department <strong data-test="delete-name">@Model.Name</strong>?</p>
+    @if (hasEmployees)
+    {
+        <div class="alert alert-warning" data-test="delete-warning">
+            This department still has <strong>@Model.Employees.Count</strong> employee(s), so it cannot be deleted.
+            Move the employees to another department first.
+        </div>
+    }
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger" data-test="delete-confirm-button" disabled="@hasEmployees"><i class="bi bi-trash"></i> Delete</button>
+        <a asp-action="Index" class="btn btn-outline-secondary" data-test="delete-cancel">Cancel</a>
+    </form>
+</div>

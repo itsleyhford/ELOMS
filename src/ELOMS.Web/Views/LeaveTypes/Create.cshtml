@@ -1,0 +1,14 @@
+@model LeaveType
+@{
+    ViewData["Title"] = "New Leave Type";
+}
+<div class="page-header"><h1>New Leave Type</h1></div>
+<div class="card p-4" style="max-width: 560px">
+    <form asp-action="Create" method="post" data-test="leavetype-form">
+        
+        <partial name="_Form" model="Model" />
+        <button type="submit" class="btn btn-primary" data-test="leavetype-save"><i class="bi bi-save"></i> Save</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,81 @@
+/* ELOMS custom styles on top of Bootstrap 5 */
+:root {
+    --eloms-bg: #f4f6fb;
+}
+
+body {
+    background-color: var(--eloms-bg);
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: 1.25rem;
+}
+
+.page-header h1 {
+    font-size: 1.6rem;
+    margin: 0;
+}
+
+.card {
+    border: 0;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
+}
+
+.stat-card .display-6 {
+    font-weight: 600;
+}
+
+.table > :not(caption) > * > * {
+    vertical-align: middle;
+}
+
+.form-label.required::after {
+    content: " *";
+    color: var(--bs-danger);
+}
+
+.login-card {
+    max-width: 420px;
+}
+
+.timeline {
+    border-left: 3px solid var(--bs-primary-border-subtle);
+    padding-left: 1rem;
+    list-style: none;
+}
+
+.timeline li {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.timeline li::before {
+    content: "";
+    position: absolute;
+    left: -1.45rem;
+    top: .35rem;
+    width: .75rem;
+    height: .75rem;
+    border-radius: 50%;
+    background: var(--bs-primary);
+}
+
+.ai-summary {
+    white-space: pre-line;
+}
+
+.team-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 600;
+}

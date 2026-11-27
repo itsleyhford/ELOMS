@@ -1,0 +1,37 @@
+@model LeaveRequestFormViewModel
+<div asp-validation-summary="All" class="alert alert-danger py-2" data-test="validation-summary"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="LeaveTypeId" class="form-label required"></label>
+        <select asp-for="LeaveTypeId" asp-items="Model.LeaveTypes" class="form-select" data-test="leave-type">
+            <option value="">-- Select leave type --</option>
+        </select>
+        <span asp-validation-for="LeaveTypeId" class="text-danger small" data-test="error-LeaveTypeId"></span>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Remaining balance</label>
+        @* Filled by leave-balance.js through GET /LeaveRequests/Balance (AJAX). *@
+        <div class="form-control bg-light" data-balance-url="@Url.Action("Balance")" data-test="leave-balance">Select a leave type</div>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="StartDate" class="form-label required"></label>
+        <input asp-for="StartDate" type="date" class="form-control" data-test="leave-start" />
+        <span asp-validation-for="StartDate" class="text-danger small" data-test="error-StartDate"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="EndDate" class="form-label required"></label>
+        <input asp-for="EndDate" type="date" class="form-control" data-test="leave-end" />
+        <span asp-validation-for="EndDate" class="text-danger small" data-test="error-EndDate"></span>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Working days</label>
+        <div class="form-control bg-light" data-test="leave-days">—</div>
+    </div>
+    <div class="col-12">
+        <label asp-for="Reason" class="form-label required"></label>
+        <textarea asp-for="Reason" class="form-control" rows="3" placeholder="Short notes are fine, e.g. 'sister wedding iloilo'" data-test="leave-reason"></textarea>
+        <span asp-validation-for="Reason" class="text-danger small" data-test="error-Reason"></span>
+        <partial name="_AiReasonButton" model="@Url.Action("ImproveReason")" />
+    </div>
+</div>
+<p class="text-muted small mt-3 mb-0">Only Monday to Friday are counted. Leave may start up to 30 days in the past (sick leave may be filed later).</p>

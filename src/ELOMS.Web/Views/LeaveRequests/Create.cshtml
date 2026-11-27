@@ -1,0 +1,18 @@
+@model LeaveRequestFormViewModel
+@{
+    ViewData["Title"] = "File Leave";
+}
+<div class="page-header"><h1>File a Leave Request</h1></div>
+<div class="card p-4">
+    <form asp-action="Create" method="post" data-test="leave-form">
+        <partial name="_Form" model="Model" />
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary" data-test="leave-submit"><i class="bi bi-send"></i> Submit Request</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/leave-balance.js" asp-append-version="true"></script>
+}

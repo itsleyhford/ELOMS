@@ -1,0 +1,63 @@
+@model EmployeeFormViewModel
+<div asp-validation-summary="All" class="alert alert-danger py-2" data-test="validation-summary"></div>
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="EmployeeNo" class="form-label required"></label>
+        <input asp-for="EmployeeNo" class="form-control" placeholder="EMP-0013" data-test="employee-no-input" />
+        <span asp-validation-for="EmployeeNo" class="text-danger small" data-test="error-EmployeeNo"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="FirstName" class="form-label required"></label>
+        <input asp-for="FirstName" class="form-control" data-test="employee-firstname-input" />
+        <span asp-validation-for="FirstName" class="text-danger small" data-test="error-FirstName"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="LastName" class="form-label required"></label>
+        <input asp-for="LastName" class="form-control" data-test="employee-lastname-input" />
+        <span asp-validation-for="LastName" class="text-danger small" data-test="error-LastName"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Email" class="form-label required"></label>
+        <input asp-for="Email" class="form-control" data-test="employee-email-input" />
+        <span asp-validation-for="Email" class="text-danger small" data-test="error-Email"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ContactNo" class="form-label"></label>
+        <input asp-for="ContactNo" class="form-control" placeholder="09171234567" data-test="employee-contact-input" />
+        <span asp-validation-for="ContactNo" class="text-danger small" data-test="error-ContactNo"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Position" class="form-label required"></label>
+        <input asp-for="Position" class="form-control" data-test="employee-position-input" />
+        <span asp-validation-for="Position" class="text-danger small" data-test="error-Position"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="EmploymentType" class="form-label required"></label>
+        <select asp-for="EmploymentType" asp-items="Html.GetEnumSelectList<EmploymentType>()" class="form-select" data-test="employee-type-input"></select>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="DateHired" class="form-label required"></label>
+        <input asp-for="DateHired" type="date" class="form-control" data-test="employee-datehired-input" />
+        <span asp-validation-for="DateHired" class="text-danger small" data-test="error-DateHired"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DepartmentId" class="form-label required"></label>
+        <select asp-for="DepartmentId" asp-items="Model.Departments" class="form-select" data-test="employee-department-input">
+            <option value="">-- Select department --</option>
+        </select>
+        <span asp-validation-for="DepartmentId" class="text-danger small" data-test="error-DepartmentId"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ManagerId" class="form-label"></label>
+        <select asp-for="ManagerId" asp-items="Model.Managers" class="form-select" data-test="employee-manager-input">
+            <option value="">-- None --</option>
+        </select>
+        <span asp-validation-for="ManagerId" class="text-danger small" data-test="error-ManagerId"></span>
+    </div>
+    <div class="col-12">
+        <div class="form-check">
+            <input asp-for="IsActive" class="form-check-input" data-test="employee-active-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+    </div>
+</div>

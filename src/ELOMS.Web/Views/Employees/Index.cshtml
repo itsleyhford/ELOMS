@@ -1,0 +1,76 @@
+@model PagedResult<Employee>
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Employees";
+    var status = ViewData["Status"] as string;
+    var departments = (SelectList)ViewData["Departments"]!;
+}
+<div class="page-header">
+    <h1>Employees</h1>
+    <a asp-action="Create" class="btn btn-primary" data-test="employee-create"><i class="bi bi-person-plus"></i> New Employee</a>
+</div>
+
+<form method="get" class="card p-3 mb-3">
+    <div class="row g-2">
+        <div class="col-md-5"><input name="search" value="@ViewData["Search"]" class="form-control" placeholder="Search name, employee no. or email" data-test="employee-search" /></div>
+        <div class="col-md-3">
+            <select name="departmentId" asp-items="departments" class="form-select" data-test="employee-filter-department">
+                <option value="">All departments</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-select" data-test="employee-filter-status">
+                <option value="" selected="@(string.IsNullOrEmpty(status))">All</option>
+                <option value="active" selected="@(status == "active")">Active</option>
+                <option value="inactive" selected="@(status == "inactive")">Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary flex-fill" data-test="employee-search-submit"><i class="bi bi-search"></i></button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0" data-test="employees-table">
+            <thead class="table-light">
+                <tr><th>No.</th><th>Name</th><th>Department</th><th>Position</th><th>Type</th><th>Account</th><th>Status</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                @if (!Model.Items.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4" data-test="empty-row">No employees found.</td></tr>
+                }
+                @foreach (var e in Model.Items)
+                {
+                    <tr data-test="employee-row" data-id="@e.Id">
+                        <td data-test="employee-no">@e.EmployeeNo</td>
+                        <td class="fw-semibold" data-test="employee-name">@e.FullName</td>
+                        <td data-test="employee-department">@e.Department?.Name</td>
+                        <td>@e.Position</td>
+                        <td>@e.EmploymentType</td>
+                        <td>@(e.User?.Username ?? "—")</td>
+                        <td>
+                            @if (e.IsActive)
+                            {
+                                <span class="badge text-bg-success" data-test="employee-status">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-secondary" data-test="employee-status">Inactive</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@e.Id" class="btn btn-sm btn-outline-secondary" data-test="employee-details" title="View"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary" data-test="employee-edit" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <a asp-action="Delete" asp-route-id="@e.Id" class="btn btn-sm btn-outline-danger" data-test="employee-delete" title="Delete"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pager" model="(Model.Page, Model.TotalPages, Model.TotalCount)" />

@@ -1,0 +1,22 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+TestResults/
+
+## Local settings / secrets
+appsettings.Development.json
+*.env
+.env
+
+## Playwright
+playwright-traces/
+traces/
+*.trace.zip
+screenshots/
+test-results/
+playwright-report/

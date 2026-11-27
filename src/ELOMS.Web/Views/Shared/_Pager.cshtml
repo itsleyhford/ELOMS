@@ -1,0 +1,29 @@
+@model (int Page, int TotalPages, int TotalCount)
+@{
+    // Keeps the current query string (search, filters) and only changes "page".
+    var query = Context.Request.Query
+        .Where(q => q.Key != "page")
+        .ToDictionary(q => q.Key, q => q.Value.ToString());
+    string Url(int p)
+    {
+        var parts = query.Select(q => $"{Uri.EscapeDataString(q.Key)}={Uri.EscapeDataString(q.Value)}").ToList();
+        parts.Add($"page={p}");
+        return "?" + string.Join("&", parts);
+    }
+}
+<div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+    <small class="text-muted" data-test="pager-info">Page @Model.Page of @Model.TotalPages · @Model.TotalCount record(s)</small>
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Pagination">
+            <ul class="pagination pagination-sm mb-0" data-test="pager">
+                <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" href="@Url(Model.Page - 1)" data-test="pager-prev">Previous</a></li>
+                @for (var p = 1; p <= Model.TotalPages; p++)
+                {
+                    <li class="page-item @(p == Model.Page ? "active" : "")"><a class="page-link" href="@Url(p)">@p</a></li>
+                }
+                <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" href="@Url(Model.Page + 1)" data-test="pager-next">Next</a></li>
+            </ul>
+        </nav>
+    }
+</div>

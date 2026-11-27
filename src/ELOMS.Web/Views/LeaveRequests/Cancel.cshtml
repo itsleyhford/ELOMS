@@ -1,0 +1,13 @@
+@model LeaveRequest
+@{
+    ViewData["Title"] = "Cancel Leave";
+}
+<div class="page-header"><h1>Cancel Leave Request</h1></div>
+<div class="card p-4" style="max-width: 640px" data-test="cancel-confirm">
+    <p>Cancel your <strong>@Model.LeaveType?.Name</strong> leave on <strong>@Model.StartDate.ToString("MMM d, yyyy") – @Model.EndDate.ToString("MMM d, yyyy")</strong>?</p>
+    <p class="text-muted small">Cancelled requests stay in your history. Only pending requests can be cancelled.</p>
+    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger" data-test="cancel-confirm-button" disabled="@(Model.Status != RequestStatus.Pending)"><i class="bi bi-x-circle"></i> Cancel Request</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+    </form>
+</div>

@@ -1,0 +1,38 @@
+@model UndertimeRequestFormViewModel
+<div asp-validation-summary="All" class="alert alert-danger py-2" data-test="validation-summary"></div>
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="UtDate" class="form-label required"></label>
+        <input asp-for="UtDate" type="date" class="form-control" data-test="undertime-date" />
+        <span asp-validation-for="UtDate" class="text-danger small" data-test="error-UtDate"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="RequestedTimeOut" class="form-label required"></label>
+        <input asp-for="RequestedTimeOut" type="time" class="form-control" data-test="undertime-timeout" />
+        <span asp-validation-for="RequestedTimeOut" class="text-danger small" data-test="error-RequestedTimeOut"></span>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Undertime hours</label>
+        <div class="form-control bg-light" data-test="undertime-hours-preview">—</div>
+    </div>
+    <div class="col-12">
+        <label asp-for="Reason" class="form-label required"></label>
+        <textarea asp-for="Reason" class="form-control" rows="3" data-test="undertime-reason"></textarea>
+        <span asp-validation-for="Reason" class="text-danger small" data-test="error-Reason"></span>
+        <partial name="_AiReasonButton" model="@Url.Action("ImproveReason")" />
+    </div>
+</div>
+<p class="text-muted small mt-3 mb-0">The regular shift ends at 5:00 PM. Undertime must be between 0.5 and 4 hours (time out from 1:00 PM to 4:30 PM).</p>
+<script>
+    (function () {
+        const t = document.querySelector('[data-test="undertime-timeout"]');
+        const out = document.querySelector('[data-test="undertime-hours-preview"]');
+        function update() {
+            if (!t.value) { out.textContent = '—'; return; }
+            const [h, m] = t.value.split(':').map(Number);
+            const hours = (17 * 60 - (h * 60 + m)) / 60;
+            out.textContent = hours.toFixed(2) + ' hour(s)';
+        }
+        t.addEventListener('change', update); update();
+    })();
+</script>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ELOMS</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm" data-test="navbar">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index" data-test="nav-brand">
+                    <i class="bi bi-calendar2-check me-1"></i> ELOMS
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" data-test="nav-dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                            @if (User.GetEmployeeId() != null || User.IsAdmin())
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-test="nav-requests"><i class="bi bi-journal-text"></i> Requests</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="LeaveRequests" asp-action="Index" data-test="nav-leave"><i class="bi bi-sun"></i> Leave</a></li>
+                                        <li><a class="dropdown-item" asp-controller="OvertimeRequests" asp-action="Index" data-test="nav-overtime"><i class="bi bi-moon-stars"></i> Overtime</a></li>
+                                        <li><a class="dropdown-item" asp-controller="UndertimeRequests" asp-action="Index" data-test="nav-undertime"><i class="bi bi-hourglass-split"></i> Undertime</a></li>
+                                    </ul>
+                                </li>
+                            }
+                            @if (User.IsAdmin() || User.IsManager())
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Approvals" asp-action="Index" data-test="nav-approvals"><i class="bi bi-check2-square"></i> Approvals</a></li>
+                            }
+                            <li class="nav-item"><a class="nav-link" asp-controller="RequestHistory" asp-action="Index" data-test="nav-history"><i class="bi bi-clock-history"></i> History</a></li>
+                            @if (User.IsAdmin())
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-test="nav-admin"><i class="bi bi-gear"></i> Manage</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="Employees" asp-action="Index" data-test="nav-employees"><i class="bi bi-people"></i> Employees</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Departments" asp-action="Index" data-test="nav-departments"><i class="bi bi-diagram-3"></i> Departments</a></li>
+                                        <li><a class="dropdown-item" asp-controller="LeaveTypes" asp-action="Index" data-test="nav-leavetypes"><i class="bi bi-tags"></i> Leave Types</a></li>
+                                    </ul>
+                                </li>
+                            }
+                        }
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="About" data-test="nav-about">About</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Contact" data-test="nav-contact">Contact</a></li>
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <span class="navbar-text me-3 text-white" data-test="nav-user">
+                                    <i class="bi bi-person-circle"></i> @User.GetFullName()
+                                    <span class="badge bg-light text-primary ms-1" data-test="nav-role">@(User.IsAdmin() ? "Admin" : User.IsManager() ? "Manager" : "Employee")</span>
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-light btn-sm mt-1" data-test="nav-logout"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="btn btn-light btn-sm" asp-controller="Account" asp-action="Login" data-test="nav-login">Login</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="container py-4 flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <footer class="border-top bg-white py-3 text-muted small">
+        <div class="container d-flex justify-content-between flex-wrap gap-2">
+            <span>&copy; @DateTime.Now.Year ELOMS — Employee Leave and Overtime Management System</span>
+            <span>BSIT Final Project · University of Cebu – Banilad</span>
+        </div>
+    </footer>
+
+    @* TempData toast: controllers set TempData["Success"] or TempData["Error"] before redirecting. *@
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastArea">
+        @if (TempData["Success"] is string ok)
+        {
+            <div class="toast align-items-center text-bg-success border-0 show" role="alert" aria-live="assertive" data-test="toast" data-toast-type="success">
+                <div class="d-flex">
+                    <div class="toast-body" data-test="toast-message"><i class="bi bi-check-circle me-1"></i>@ok</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        }
+        @if (TempData["Error"] is string err)
+        {
+            <div class="toast align-items-center text-bg-danger border-0 show" role="alert" aria-live="assertive" data-test="toast" data-toast-type="error">
+                <div class="d-flex">
+                    <div class="toast-body" data-test="toast-message"><i class="bi bi-exclamation-triangle me-1"></i>@err</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        }
+    </div>
+
+    @Html.AntiForgeryToken()
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

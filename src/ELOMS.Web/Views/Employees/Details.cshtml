@@ -1,0 +1,53 @@
+@model Employee
+@{
+    ViewData["Title"] = Model.FullName;
+    var balances = (List<LeaveBalance>)ViewData["Balances"]!;
+}
+<div class="page-header">
+    <div>
+        <h1 data-test="employee-details-name">@Model.FullName</h1>
+        <span class="text-muted">@Model.EmployeeNo · @Model.Position</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary" data-test="employee-edit"><i class="bi bi-pencil"></i> Edit</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger" data-test="employee-delete"><i class="bi bi-trash"></i> Delete</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card p-4 h-100">
+            <h2 class="h6 text-muted text-uppercase">Employment information</h2>
+            <dl class="row mb-0" data-test="employee-details">
+                <dt class="col-sm-4">Department</dt><dd class="col-sm-8" data-test="detail-department">@Model.Department?.Name</dd>
+                <dt class="col-sm-4">Manager</dt><dd class="col-sm-8">@(Model.Manager?.FullName ?? "—")</dd>
+                <dt class="col-sm-4">Employment type</dt><dd class="col-sm-8">@Model.EmploymentType</dd>
+                <dt class="col-sm-4">Date hired</dt><dd class="col-sm-8">@Model.DateHired.ToString("MMM d, yyyy")</dd>
+                <dt class="col-sm-4">Email</dt><dd class="col-sm-8" data-test="detail-email">@Model.Email</dd>
+                <dt class="col-sm-4">Contact no.</dt><dd class="col-sm-8">@(Model.ContactNo ?? "—")</dd>
+                <dt class="col-sm-4">Status</dt><dd class="col-sm-8" data-test="detail-status">@(Model.IsActive ? "Active" : "Inactive")</dd>
+                <dt class="col-sm-4">Login account</dt><dd class="col-sm-8">@(Model.User == null ? "None" : $"{Model.User.Username} ({Model.User.Role})")</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Leave balances (@DateTime.Today.Year)</div>
+            <table class="table mb-0" data-test="balances-table">
+                <thead class="table-light"><tr><th>Leave type</th><th class="text-end">Allocated</th><th class="text-end">Used</th><th class="text-end">Remaining</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var b in balances)
+                    {
+                        <tr data-test="balance-row">
+                            <td>@b.LeaveType?.Name</td>
+                            <td class="text-end">@b.AllocatedDays.ToString("0.#")</td>
+                            <td class="text-end">@b.UsedDays.ToString("0.#")</td>
+                            <td class="text-end fw-semibold">@b.RemainingDays.ToString("0.#")</td>
+                            <td class="text-end"><a asp-action="EditBalance" asp-route-id="@b.Id" class="btn btn-sm btn-outline-primary" title="Edit allocation"><i class="bi bi-pencil"></i></a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,46 @@
+@model PagedResult<Department>
+@{
+    ViewData["Title"] = "Departments";
+}
+<div class="page-header">
+    <h1>Departments</h1>
+    <a asp-action="Create" class="btn btn-primary" data-test="department-create"><i class="bi bi-plus-lg"></i> New Department</a>
+</div>
+
+<form method="get" class="card p-3 mb-3">
+    <div class="row g-2">
+        <div class="col-md-8"><input name="search" value="@ViewData["Search"]" class="form-control" placeholder="Search by name or description" data-test="department-search" /></div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary flex-fill" data-test="department-search-submit"><i class="bi bi-search"></i> Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0" data-test="departments-table">
+            <thead class="table-light"><tr><th>Name</th><th>Description</th><th class="text-center">Employees</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @if (!Model.Items.Any())
+                {
+                    <tr><td colspan="4" class="text-center text-muted py-4" data-test="empty-row">No departments found.</td></tr>
+                }
+                @foreach (var d in Model.Items)
+                {
+                    <tr data-test="department-row" data-id="@d.Id">
+                        <td class="fw-semibold" data-test="department-name">@d.Name</td>
+                        <td>@d.Description</td>
+                        <td class="text-center">@d.Employees.Count</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@d.Id" class="btn btn-sm btn-outline-secondary" data-test="department-details" title="View"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary" data-test="department-edit" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <a asp-action="Delete" asp-route-id="@d.Id" class="btn btn-sm btn-outline-danger" data-test="department-delete" title="Delete"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pager" model="(Model.Page, Model.TotalPages, Model.TotalCount)" />

@@ -1,0 +1,12 @@
+@model Department
+<div asp-validation-summary="All" class="alert alert-danger py-2" data-test="validation-summary"></div>
+<div class="mb-3">
+    <label asp-for="Name" class="form-label required"></label>
+    <input asp-for="Name" class="form-control" data-test="department-name-input" />
+    <span asp-validation-for="Name" class="text-danger small" data-test="error-Name"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="3" data-test="department-description-input"></textarea>
+    <span asp-validation-for="Description" class="text-danger small" data-test="error-Description"></span>
+</div>

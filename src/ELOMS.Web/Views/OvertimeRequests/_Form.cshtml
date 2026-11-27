@@ -1,0 +1,46 @@
+@model OvertimeRequestFormViewModel
+<div asp-validation-summary="All" class="alert alert-danger py-2" data-test="validation-summary"></div>
+<div class="row g-3">
+    <div class="col-md-3">
+        <label asp-for="OtDate" class="form-label required"></label>
+        <input asp-for="OtDate" type="date" class="form-control" data-test="overtime-date" />
+        <span asp-validation-for="OtDate" class="text-danger small" data-test="error-OtDate"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="StartTime" class="form-label required"></label>
+        <input asp-for="StartTime" type="time" class="form-control" data-test="overtime-start" />
+        <span asp-validation-for="StartTime" class="text-danger small" data-test="error-StartTime"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="EndTime" class="form-label required"></label>
+        <input asp-for="EndTime" type="time" class="form-control" data-test="overtime-end" />
+        <span asp-validation-for="EndTime" class="text-danger small" data-test="error-EndTime"></span>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Hours</label>
+        <div class="form-control bg-light" data-test="overtime-hours-preview">—</div>
+    </div>
+    <div class="col-12">
+        <label asp-for="Reason" class="form-label required"></label>
+        <textarea asp-for="Reason" class="form-control" rows="3" data-test="overtime-reason"></textarea>
+        <span asp-validation-for="Reason" class="text-danger small" data-test="error-Reason"></span>
+        <partial name="_AiReasonButton" model="@Url.Action("ImproveReason")" />
+    </div>
+</div>
+<p class="text-muted small mt-3 mb-0">Overtime must be between 0.5 and 8 hours, in 30-minute steps, and end on the same day.</p>
+<script>
+    // Live preview of the hours (the server calculates and checks them again).
+    (function () {
+        const s = document.querySelector('[data-test="overtime-start"]');
+        const e = document.querySelector('[data-test="overtime-end"]');
+        const out = document.querySelector('[data-test="overtime-hours-preview"]');
+        function update() {
+            if (!s.value || !e.value) { out.textContent = '—'; return; }
+            const [sh, sm] = s.value.split(':').map(Number);
+            const [eh, em] = e.value.split(':').map(Number);
+            const hours = ((eh * 60 + em) - (sh * 60 + sm)) / 60;
+            out.textContent = hours > 0 ? hours.toFixed(1) + ' hour(s)' : 'End must be after start';
+        }
+        s.addEventListener('change', update); e.addEventListener('change', update); update();
+    })();
+</script>

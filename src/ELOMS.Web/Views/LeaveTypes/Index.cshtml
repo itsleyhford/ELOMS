@@ -1,0 +1,29 @@
+@model List<LeaveType>
+@{
+    ViewData["Title"] = "Leave Types";
+}
+<div class="page-header">
+    <h1>Leave Types</h1>
+    <a asp-action="Create" class="btn btn-primary" data-test="leavetype-create"><i class="bi bi-plus-lg"></i> New Leave Type</a>
+</div>
+<div class="card">
+    <table class="table table-hover mb-0" data-test="leavetypes-table">
+        <thead class="table-light"><tr><th>Name</th><th class="text-end">Default days / year</th><th>Paid</th><th>Requires attachment</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+            @foreach (var t in Model)
+            {
+                <tr data-test="leavetype-row" data-id="@t.Id">
+                    <td class="fw-semibold" data-test="leavetype-name">@t.Name</td>
+                    <td class="text-end">@t.DefaultDaysPerYear.ToString("0.#")</td>
+                    <td>@(t.IsPaid ? "Yes" : "No")</td>
+                    <td>@(t.RequiresAttachment ? "Yes" : "No")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary" data-test="leavetype-edit"><i class="bi bi-pencil"></i></a>
+                        <a asp-action="Delete" asp-route-id="@t.Id" class="btn btn-sm btn-outline-danger" data-test="leavetype-delete"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<p class="text-muted small mt-2">Default days are given to each employee as their yearly allocation. Edit a single employee's allocation from their profile.</p>

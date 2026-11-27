@@ -1,0 +1,18 @@
+@model LeaveBalance
+@{
+    ViewData["Title"] = "Edit Leave Balance";
+}
+<div class="page-header"><h1>Edit Leave Balance</h1></div>
+<div class="card p-4" style="max-width: 560px">
+    <p class="mb-3"><strong>@Model.Employee?.FullName</strong> · @Model.LeaveType?.Name · @Model.Year</p>
+    <form asp-action="EditBalance" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="All" class="alert alert-danger py-2"></div>
+        <div class="mb-3">
+            <label class="form-label required" for="allocatedDays">Allocated days</label>
+            <input id="allocatedDays" name="allocatedDays" type="number" step="0.5" min="0" max="365" value="@Model.AllocatedDays.ToString("0.#")" class="form-control" data-test="balance-allocated-input" />
+            <div class="form-text">Used so far: @Model.UsedDays.ToString("0.#") day(s).</div>
+        </div>
+        <button type="submit" class="btn btn-primary" data-test="balance-save"><i class="bi bi-save"></i> Save</button>
+        <a asp-action="Details" asp-route-id="@Model.EmployeeId" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>

@@ -1,0 +1,48 @@
+@model RequestDetailsViewModel
+@{
+    ViewData["Title"] = "Request Timeline";
+    var r = Model.Request;
+}
+<div class="page-header">
+    <h1>@r.Kind Request #@r.Id</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to History</a>
+</div>
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Employee</dt><dd class="col-sm-8">@r.EmployeeName<br /><small class="text-muted">@r.DepartmentName</small></dd>
+                <dt class="col-sm-4">Request</dt><dd class="col-sm-8">@r.Summary</dd>
+                <dt class="col-sm-4">Reason</dt><dd class="col-sm-8">@r.Reason</dd>
+                <dt class="col-sm-4">Status</dt><dd class="col-sm-8"><partial name="_StatusBadge" model="r.Status" /></dd>
+                <dt class="col-sm-4">Processed by</dt><dd class="col-sm-8" data-test="processed-by">@(r.ProcessedBy ?? "—")</dd>
+                <dt class="col-sm-4">Processed at</dt><dd class="col-sm-8" data-test="processed-at">@(r.ProcessedAt?.ToString("MMM d, yyyy h:mm tt") ?? "—")</dd>
+                <dt class="col-sm-4">Remarks</dt><dd class="col-sm-8">@(r.Remarks ?? "—")</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <h2 class="h6 text-muted text-uppercase mb-3">Timeline</h2>
+            <ul class="timeline mb-0" data-test="history-timeline">
+                @foreach (var log in Model.Logs)
+                {
+                    <li data-test="timeline-item">
+                        <div class="fw-semibold" data-test="timeline-action">@log.Action</div>
+                        <small class="text-muted">
+                            @log.ActedAt.ToString("MMM d, yyyy h:mm tt") · by @(log.ActedBy?.Employee?.FullName ?? log.ActedBy?.Username)
+                            @if (log.FromStatus.HasValue && log.FromStatus != log.ToStatus)
+                            {
+                                <span>· @log.FromStatus → @log.ToStatus</span>
+                            }
+                        </small>
+                        @if (!string.IsNullOrEmpty(log.Remarks))
+                        {
+                            <div class="small fst-italic">"@log.Remarks"</div>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
