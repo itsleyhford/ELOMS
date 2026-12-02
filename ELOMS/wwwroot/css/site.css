@@ -667,16 +667,6 @@ a.stat:hover .stat-hint .bi { transform: translateX(3px); }
     .about-intro { grid-template-columns: 1fr; gap: 1.5rem; }
 }
 
-/* ---------- Footer ---------- */
-.app-footer {
-    border-top: 1px solid var(--line);
-    color: var(--ink-soft);
-    font-size: .8125rem;
-    padding: 1.25rem 0;
-    background: transparent;
-}
-
-.app-footer .brand-dot { color: var(--tomato); }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
