@@ -1,0 +1,108 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<div class="page-header">
+    <div>
+        <h1 data-test="dashboard-title">Dashboard</h1>
+        <p class="text-muted mb-0" data-test="dashboard-welcome">Welcome back, <strong>@Model.FullName</strong> (@Model.Role)</p>
+    </div>
+    @if (User.GetEmployeeId() != null)
+    {
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-controller="LeaveRequest" asp-action="Create" class="btn btn-primary" data-test="quick-leave"><i class="bi bi-sun"></i> File Leave</a>
+            <a asp-controller="OvertimeRequest" asp-action="Create" class="btn btn-outline-primary" data-test="quick-overtime"><i class="bi bi-moon-stars"></i> File Overtime</a>
+            <a asp-controller="UndertimeRequest" asp-action="Create" class="btn btn-outline-primary" data-test="quick-undertime"><i class="bi bi-hourglass-split"></i> File Undertime</a>
+        </div>
+    }
+</div>
+
+<div class="row g-3 mb-4">
+    @if (User.GetEmployeeId() != null)
+    {
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-3 h-100"><div class="text-muted small">My pending requests</div><div class="display-6 text-warning" data-test="stat-my-pending">@Model.MyPendingCount</div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-3 h-100"><div class="text-muted small">My approved requests</div><div class="display-6 text-success" data-test="stat-my-approved">@Model.MyApprovedCount</div></div>
+        </div>
+    }
+    @if (User.IsAdmin() || User.IsManager())
+    {
+        <div class="col-6 col-lg-3">
+            <a asp-controller="Approval" asp-action="Index" class="text-decoration-none">
+                <div class="card stat-card p-3 h-100"><div class="text-muted small">Waiting for my approval</div><div class="display-6 text-primary" data-test="stat-pending-approvals">@Model.PendingApprovalsCount</div></div>
+            </a>
+        </div>
+    }
+    @if (User.IsAdmin())
+    {
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-3 h-100"><div class="text-muted small">Active employees</div><div class="display-6" data-test="stat-employees">@Model.ActiveEmployeesCount</div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card p-3 h-100"><div class="text-muted small">Departments</div><div class="display-6" data-test="stat-departments">@Model.DepartmentsCount</div></div>
+        </div>
+    }
+</div>
+
+<div class="row g-3">
+    @if (Model.Balances.Any())
+    {
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header bg-white fw-semibold"><i class="bi bi-pie-chart"></i> My leave balances (@DateTime.Today.Year)</div>
+                <div class="card-body p-0">
+                    <table class="table mb-0" data-test="balances-table">
+                        <thead class="table-light"><tr><th>Leave type</th><th class="text-end">Allocated</th><th class="text-end">Used</th><th class="text-end">Remaining</th></tr></thead>
+                        <tbody>
+                            @foreach (var b in Model.Balances)
+                            {
+                                <tr data-test="balance-row">
+                                    <td>@b.LeaveType?.Name</td>
+                                    <td class="text-end">@b.AllocatedDays.ToString("0.#")</td>
+                                    <td class="text-end">@b.UsedDays.ToString("0.#")</td>
+                                    <td class="text-end fw-semibold" data-test="balance-remaining">@b.RemainingDays.ToString("0.#")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    <div class="@(Model.Balances.Any() ? "col-lg-7" : "col-12")">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+                <span><i class="bi bi-activity"></i> Recent requests</span>
+                <a asp-controller="RequestHistory" asp-action="Index" class="small">View history</a>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.RecentActivity.Any())
+                {
+                    <p class="text-muted p-3 mb-0">No requests yet.</p>
+                }
+                else
+                {
+                    <table class="table mb-0" data-test="recent-table">
+                        <tbody>
+                            @foreach (var r in Model.RecentActivity)
+                            {
+                                <tr>
+                                    <td>
+                                        <div>@r.Summary</div>
+                                        @if (User.IsAdmin())
+                                        {
+                                            <small class="text-muted">@r.EmployeeName · @r.DepartmentName</small>
+                                        }
+                                    </td>
+                                    <td class="text-end"><partial name="_StatusBadge" model="r.Status" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>

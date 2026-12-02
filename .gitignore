@@ -12,11 +12,3 @@ TestResults/
 appsettings.Development.json
 *.env
 .env
-
-## Playwright
-playwright-traces/
-traces/
-*.trace.zip
-screenshots/
-test-results/
-playwright-report/

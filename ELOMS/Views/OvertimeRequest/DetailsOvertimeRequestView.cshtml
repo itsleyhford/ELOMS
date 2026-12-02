@@ -1,0 +1,24 @@
+@model OvertimeRequest
+@{
+    ViewData["Title"] = "Overtime Request";
+}
+<div class="page-header">
+    <h1>Overtime Request #@Model.Id</h1>
+    <div class="d-flex gap-2">
+        <a asp-controller="RequestHistory" asp-action="Details" asp-route-kind="Overtime" asp-route-id="@Model.Id" class="btn btn-outline-primary"><i class="bi bi-clock-history"></i> History</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+<div class="card p-4" style="max-width: 760px">
+    <dl class="row mb-0">
+        <dt class="col-sm-4">Employee</dt><dd class="col-sm-8">@Model.Employee?.FullName</dd>
+        <dt class="col-sm-4">Date</dt><dd class="col-sm-8">@Model.OtDate.ToString("dddd, MMM d, yyyy")</dd>
+        <dt class="col-sm-4">Time</dt><dd class="col-sm-8">@ELOMS.Data.Services.RequestQueryService.FormatTime(Model.StartTime) – @ELOMS.Data.Services.RequestQueryService.FormatTime(Model.EndTime)</dd>
+        <dt class="col-sm-4">Hours</dt><dd class="col-sm-8">@Model.Hours.ToString("0.0")</dd>
+        <dt class="col-sm-4">Reason</dt><dd class="col-sm-8">@Model.Reason</dd>
+        <dt class="col-sm-4">Status</dt><dd class="col-sm-8"><partial name="_StatusBadge" model="Model.Status" /></dd>
+        <dt class="col-sm-4">Processed by</dt><dd class="col-sm-8" data-test="processed-by">@(Model.ProcessedBy?.Employee?.FullName ?? Model.ProcessedBy?.Username ?? "—")</dd>
+        <dt class="col-sm-4">Processed at</dt><dd class="col-sm-8">@(Model.ProcessedAt?.ToString("MMM d, yyyy h:mm tt") ?? "—")</dd>
+        <dt class="col-sm-4">Remarks</dt><dd class="col-sm-8">@(Model.Remarks ?? "—")</dd>
+    </dl>
+</div>
