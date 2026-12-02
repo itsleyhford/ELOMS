@@ -66,6 +66,15 @@ All seeded accounts use the password **`Demo@1234`**.
 | `employee.maria`, `employee.pedro`, `employee.ana`, ... | Employee | other seeded employees |
 | `employee.inactive` | Employee | inactive account (login is refused) |
 
+### Creating an account (self-registration)
+
+Visitors who are not signed in see the landing page at `/`. **Create account** (`/Account/Register`)
+asks for name, work email, department, position, username and password. The new employee and its
+login are saved **inactive** with the **Employee** role (nobody can register as Manager or Admin).
+Until HR activates it, signing in shows "Your account is waiting for HR approval". To activate:
+sign in as `admin`, open the dashboard card **Accounts awaiting activation** (or Employees, filter
+Inactive), edit the employee and tick **Active**.
+
 ## 5. AI Request Assistant (optional bonus)
 
 The app works fully without AI. To turn it on, store an Anthropic API key in user-secrets (or the
@@ -101,7 +110,8 @@ ELOMS/               the MVC project, same layout as the class sample:
   Models/            ErrorViewModel.cs, entity classes (+ Enums/, ViewModels/, Validation/)
   Views/             one folder per controller: AddEmployeeView, EditEmployeeView, DetailsEmployeeView,
                      DeleteEmployeeView, EmployeeListView, _EmployeeForm, ...; Shared/; _ViewImports; _ViewStart
-  wwwroot/           css, approvals.js, leave-balance.js, Bootstrap/jQuery
+  wwwroot/           css (site.css theme), approvals.js, leave-balance.js, auth.js, Bootstrap/jQuery,
+                     Bootstrap Icons and the Manrope font (served locally, no CDN needed)
   appsettings.json
   Program.cs
 ```

@@ -5,29 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ELOMS</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="preload" href="~/lib/manrope/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#f7f6f1" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
+@{
+    // Highlights the current section in the top navigation.
+    var currentController = ViewContext.RouteData.Values["controller"] as string ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"] as string ?? "";
+    string Active(params string[] controllers) => controllers.Contains(currentController) ? "active" : "";
+    string ActivePage(string controller, string action) => currentController == controller && currentAction == action ? "active" : "";
+    var fullName = User.Identity?.IsAuthenticated == true ? User.GetFullName() : "";
+    var initials = string.Concat(fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0]));
+}
 <body class="d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm" data-test="navbar">
-            <div class="container-fluid">
+        <nav class="navbar navbar-expand-lg app-nav sticky-top" data-test="navbar">
+            <div class="container" style="max-width:1180px">
                 <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index" data-test="nav-brand">
-                    <i class="bi bi-calendar2-check me-1"></i> ELOMS
+                    <span class="brand-mark" aria-hidden="true"><i class="bi bi-calendar2-check"></i></span> ELOMS
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <ul class="navbar-nav mx-lg-auto my-2 my-lg-0 gap-lg-1">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" data-test="nav-dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link @ActivePage("Home", "Index")" asp-controller="Home" asp-action="Index" data-test="nav-dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
                             @if (User.GetEmployeeId() != null || User.IsAdmin())
                             {
                                 <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-test="nav-requests"><i class="bi bi-journal-text"></i> Requests</a>
+                                    <a class="nav-link dropdown-toggle @Active("LeaveRequest", "OvertimeRequest", "UndertimeRequest")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-test="nav-requests"><i class="bi bi-journal-text"></i> Requests</a>
                                     <ul class="dropdown-menu">
                                         <li><a class="dropdown-item" asp-controller="LeaveRequest" asp-action="Index" data-test="nav-leave"><i class="bi bi-sun"></i> Leave</a></li>
                                         <li><a class="dropdown-item" asp-controller="OvertimeRequest" asp-action="Index" data-test="nav-overtime"><i class="bi bi-moon-stars"></i> Overtime</a></li>
@@ -37,13 +48,13 @@
                             }
                             @if (User.IsAdmin() || User.IsManager())
                             {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Approval" asp-action="Index" data-test="nav-approvals"><i class="bi bi-check2-square"></i> Approvals</a></li>
+                                <li class="nav-item"><a class="nav-link @Active("Approval")" asp-controller="Approval" asp-action="Index" data-test="nav-approvals"><i class="bi bi-check2-square"></i> Approvals</a></li>
                             }
-                            <li class="nav-item"><a class="nav-link" asp-controller="RequestHistory" asp-action="Index" data-test="nav-history"><i class="bi bi-clock-history"></i> History</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("RequestHistory")" asp-controller="RequestHistory" asp-action="Index" data-test="nav-history"><i class="bi bi-clock-history"></i> History</a></li>
                             @if (User.IsAdmin())
                             {
                                 <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-test="nav-admin"><i class="bi bi-gear"></i> Manage</a>
+                                    <a class="nav-link dropdown-toggle @Active("Employee", "Department", "LeaveType")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-test="nav-admin"><i class="bi bi-gear"></i> Manage</a>
                                     <ul class="dropdown-menu">
                                         <li><a class="dropdown-item" asp-controller="Employee" asp-action="Index" data-test="nav-employees"><i class="bi bi-people"></i> Employees</a></li>
                                         <li><a class="dropdown-item" asp-controller="Department" asp-action="Index" data-test="nav-departments"><i class="bi bi-diagram-3"></i> Departments</a></li>
@@ -52,27 +63,29 @@
                                 </li>
                             }
                         }
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="About" data-test="nav-about">About</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Contact" data-test="nav-contact">Contact</a></li>
+                        <li class="nav-item"><a class="nav-link @ActivePage("Home", "About")" asp-controller="Home" asp-action="About" data-test="nav-about">About</a></li>
+                        <li class="nav-item"><a class="nav-link @ActivePage("Home", "Contact")" asp-controller="Home" asp-action="Contact" data-test="nav-contact">Contact</a></li>
                     </ul>
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav align-items-lg-center gap-2">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <span class="navbar-text me-3 text-white" data-test="nav-user">
-                                    <i class="bi bi-person-circle"></i> @User.GetFullName()
-                                    <span class="badge bg-light text-primary ms-1" data-test="nav-role">@(User.IsAdmin() ? "Admin" : User.IsManager() ? "Manager" : "Employee")</span>
+                                <span class="user-chip me-lg-2" data-test="nav-user">
+                                    <span class="avatar" aria-hidden="true">@initials</span>
+                                    <span>@fullName</span>
+                                    <span class="role-pill" data-test="nav-role">@(User.IsAdmin() ? "Admin" : User.IsManager() ? "Manager" : "Employee")</span>
                                 </span>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-light btn-sm mt-1" data-test="nav-logout"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm" data-test="nav-logout"><i class="bi bi-box-arrow-right"></i> Logout</button>
                                 </form>
                             </li>
                         }
                         else
                         {
-                            <li class="nav-item"><a class="btn btn-light btn-sm" asp-controller="Account" asp-action="Login" data-test="nav-login">Login</a></li>
+                            <li class="nav-item"><a class="btn btn-outline-secondary btn-sm" asp-controller="Account" asp-action="Login" data-test="nav-login">Login</a></li>
+                            <li class="nav-item"><a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register" data-test="nav-register">Create account</a></li>
                         }
                     </ul>
                 </div>
@@ -80,13 +93,13 @@
         </nav>
     </header>
 
-    <main role="main" class="container py-4 flex-grow-1">
+    <main role="main" class="container py-4 flex-grow-1 @ViewData["MainClass"]">
         @RenderBody()
     </main>
 
-    <footer class="border-top bg-white py-3 text-muted small">
-        <div class="container d-flex justify-content-between flex-wrap gap-2">
-            <span>&copy; @DateTime.Now.Year ELOMS — Employee Leave and Overtime Management System</span>
+    <footer class="app-footer">
+        <div class="container d-flex justify-content-between flex-wrap gap-2" style="max-width:1180px">
+            <span>&copy; @DateTime.Now.Year ELOMS<span class="brand-dot">.</span> Employee Leave and Overtime Management System</span>
             <span>BSIT Final Project · University of Cebu – Banilad</span>
         </div>
     </footer>

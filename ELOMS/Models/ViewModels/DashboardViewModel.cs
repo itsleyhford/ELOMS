@@ -11,6 +11,7 @@ public class DashboardViewModel
     public int PendingApprovalsCount { get; set; }
     public int ActiveEmployeesCount { get; set; }
     public int DepartmentsCount { get; set; }
+    public int PendingRegistrationsCount { get; set; }
     public List<LeaveBalance> Balances { get; set; } = new();
     public List<HistoryItemViewModel> RecentActivity { get; set; } = new();
 }

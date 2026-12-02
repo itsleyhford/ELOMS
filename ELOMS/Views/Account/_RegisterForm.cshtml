@@ -1,0 +1,55 @@
+@model RegisterViewModel
+@{
+    var departments = (Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewData["Departments"]!;
+}
+<form asp-controller="Account" asp-action="Register" method="post" novalidate class="auth-form" data-test="register-form">
+    <h1 class="auth-title">Create account</h1>
+    <p class="auth-sub">HR reviews new accounts before the first sign-in.</p>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" data-test="register-error"></div>
+    <div class="row g-3">
+        <div class="col-sm-6">
+            <label asp-for="FirstName" class="form-label required"></label>
+            <input asp-for="FirstName" class="form-control" autocomplete="given-name" data-test="register-firstname" />
+            <span asp-validation-for="FirstName" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="LastName" class="form-label required"></label>
+            <input asp-for="LastName" class="form-control" autocomplete="family-name" data-test="register-lastname" />
+            <span asp-validation-for="LastName" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Email" class="form-label required"></label>
+            <input asp-for="Email" class="form-control" autocomplete="email" placeholder="name@company.com" data-test="register-email" />
+            <span asp-validation-for="Email" class="text-danger small" data-test="error-Email"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="DepartmentId" class="form-label required"></label>
+            <select asp-for="DepartmentId" asp-items="departments" class="form-select" data-test="register-department">
+                <option value="">Choose…</option>
+            </select>
+            <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Position" class="form-label required"></label>
+            <input asp-for="Position" class="form-control" autocomplete="organization-title" placeholder="e.g. Web Developer" data-test="register-position" />
+            <span asp-validation-for="Position" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Username" class="form-label required"></label>
+            <input asp-for="Username" class="form-control" autocomplete="username" placeholder="e.g. juan.delacruz" data-test="register-username" />
+            <span asp-validation-for="Username" class="text-danger small" data-test="error-RegisterUsername"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Password" class="form-label required"></label>
+            <input asp-for="Password" class="form-control" autocomplete="new-password" placeholder="8+ characters" data-test="register-password" />
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="ConfirmPassword" class="form-label required"></label>
+            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" data-test="register-confirm" />
+            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg w-100 mt-4" data-test="register-submit">Create account <i class="bi bi-arrow-right ms-1"></i></button>
+    <p class="auth-switch">Already registered? <a asp-action="Login" data-auth-switch="login" data-test="switch-to-login">Sign in</a></p>
+</form>
