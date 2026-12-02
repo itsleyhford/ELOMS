@@ -31,7 +31,7 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav mx-lg-auto my-2 my-lg-0 gap-lg-1">
+                    <ul class="navbar-nav me-auto ms-lg-4 my-2 my-lg-0 gap-lg-1">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item"><a class="nav-link @ActivePage("Home", "Index")" asp-controller="Home" asp-action="Index" data-test="nav-dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
