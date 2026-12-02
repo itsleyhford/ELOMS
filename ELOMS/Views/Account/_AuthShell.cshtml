@@ -15,14 +15,17 @@
 
     <div class="auth-blade">
         <div class="auth-blade-inner">
-            <a asp-controller="Home" asp-action="Index" class="auth-brand"><span class="brand-mark" aria-hidden="true"><i class="bi bi-calendar2-check"></i></span> ELOMS</a>
+            <a asp-controller="Home" asp-action="Index" class="auth-brand"><span class="brand-mark" aria-hidden="true"><img src="~/img/mascot/sloth-logo.svg" alt="" /></span> ELOMS</a>
 
+            @* The mascot changes with the form: it waves on Sign in and fills out a form on Register. *@
             <div class="blade-copy blade-copy-login">
+                <img src="~/img/mascot/sloth-login.svg" class="mascot mascot-blade" alt="" data-test="mascot-login" />
                 <h2>New here?<br /><em>Start</em> on the right foot.</h2>
                 <p>Register with your work details. Once HR activates your account you can file leave, overtime and undertime in a minute.</p>
                 <a asp-action="Register" class="btn btn-blade" data-auth-switch="register">Create account</a>
             </div>
             <div class="blade-copy blade-copy-register">
+                <img src="~/img/mascot/sloth-register.svg" class="mascot mascot-blade" alt="" data-test="mascot-register" />
                 <h2>Already on the team?<br /><em>Welcome</em> back.</h2>
                 <p>Sign in to check your leave balance, follow your requests and see what is waiting for approval.</p>
                 <a asp-action="Login" class="btn btn-blade" data-auth-switch="login">Sign in</a>

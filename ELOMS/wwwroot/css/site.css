@@ -117,10 +117,10 @@ a { text-underline-offset: .2em; }
 }
 
 .brand-mark {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    background: var(--forest-700);
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--sage-100);
     color: #fff;
     display: inline-grid;
     place-items: center;
@@ -128,17 +128,7 @@ a { text-underline-offset: .2em; }
     font-size: .95rem;
 }
 
-.brand-mark::after {
-    content: "";
-    position: absolute;
-    right: -3px;
-    top: -3px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--tomato);
-    border: 2px solid var(--paper);
-}
+.brand-mark img { width: 30px; height: 30px; }
 
 .app-nav .nav-link {
     color: var(--ink-soft);
@@ -752,7 +742,6 @@ a.stat:hover .stat-hint .bi { transform: translateX(3px); }
 .auth-brand { display: inline-flex; align-items: center; gap: .55rem; color: #fff; font-weight: 800; letter-spacing: -.03em; text-decoration: none; }
 .auth-brand:hover { color: #fff; }
 .auth-brand .brand-mark { background: var(--sage-100); color: var(--forest-900); }
-.auth-brand .brand-mark::after { border-color: var(--forest-900); }
 
 .blade-copy { align-self: center; grid-row: 2; grid-column: 1; transition: opacity .35s ease, transform .5s cubic-bezier(.2, .8, .2, 1); }
 .blade-copy h2 { color: #fff; font-size: clamp(1.8rem, 1.1rem + 2vw, 2.7rem); line-height: 1.06; letter-spacing: -.045em; margin-bottom: 1rem; text-wrap: balance; }
@@ -962,4 +951,19 @@ a.stat:hover .stat-hint .bi { transform: translateX(3px); }
     .slip-no { visibility: hidden; }
     .slip-stamp { top: .8rem; right: .9rem; font-size: .8rem; padding: .2rem .6rem; border-width: 2px; }
     .slip-perf { margin-inline: -1.1rem; }
+}
+
+/* ---------- Sloth mascot (SVGs in wwwroot/img/mascot, each with its own light animation) ---------- */
+.mascot { display: block; height: auto; flex-shrink: 0; }
+/* On the dark green panels the sloth sits on a pale sage disc so its outline stays visible. */
+.mascot-blade,
+.mascot-hero { background: radial-gradient(circle at 50% 55%, var(--sage-200) 0 62%, transparent 63%); border-radius: 50%; }
+.mascot-blade { width: 150px; margin-bottom: 1rem; }
+.mascot-hero { width: 124px; margin-block: -.75rem; }
+.mascot-landing { position: absolute; width: 140px; top: -8.4rem; right: 2rem; z-index: 2; }
+.slip-stage { margin-top: 7rem; }
+@media (max-width: 767.98px) {
+    .mascot-blade { display: none; }
+    .mascot-hero { width: 72px; }
+    .mascot-landing { width: 110px; top: -6.4rem; }
 }

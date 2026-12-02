@@ -7,12 +7,18 @@
     var greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
     // Admin accounts have no employee record, so greet them by role instead of "System".
     var firstName = User.GetEmployeeId() == null ? "Admin" : Model.FullName.Split(' ')[0];
+    // Each role gets its own mascot pose: HR reviews the team chart, managers stamp approvals,
+    // employees hold an approved leave calendar.
+    var mascot = User.IsAdmin() ? "admin" : User.IsManager() ? "manager" : "employee";
 }
 <section class="hero">
     <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
-        <div>
+        <div class="d-flex align-items-center gap-3">
+            <img src="~/img/mascot/sloth-@(mascot).svg" class="mascot mascot-hero" alt="" data-test="mascot-@mascot" />
+            <div>
             <h1 data-test="dashboard-title">@greeting, @firstName.</h1>
             <p data-test="dashboard-welcome">Welcome back, <strong>@Model.FullName</strong> (@Model.Role) · @DateTime.Today.ToString("dddd, MMMM d")</p>
+            </div>
         </div>
         @if (User.GetEmployeeId() != null)
         {
