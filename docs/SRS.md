@@ -30,7 +30,7 @@ status change. Payroll computation, attendance (time in/out) and email notificat
 | Admin (HR) | Account with full access; has no employee record |
 
 ### 1.4 References
-CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation, TESTQUA modules 1–3.
+CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation.
 
 ---
 
@@ -142,9 +142,9 @@ CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation
 | NFR-05 | Usability | Consistent Bootstrap 5 layout; field-level validation messages; toast feedback after actions; colored status badges. |
 | NFR-06 | Usability | Pages are usable on mobile width (responsive navbar and tables). |
 | NFR-07 | Reliability | Leave approval and balance deduction are atomic (one transaction). |
-| NFR-08 | Maintainability | Business rules live in Services and are covered by unit tests; controllers stay thin. |
+| NFR-08 | Maintainability | Business rules live in Data/Services; controllers stay thin. |
 | NFR-09 | Performance | Lists are paginated (10–15 rows per page). |
-| NFR-10 | Testability | Every element used by UI tests has a `data-test` attribute. |
+| NFR-10 | Testability | Inputs, buttons, tables and status badges carry `data-test` attributes for browser testing. |
 
 ---
 
@@ -252,22 +252,16 @@ All tables also have `created_at` and `updated_at` (DATETIME) except `request_lo
 | Access Denied | /Account/AccessDenied | All |
 | Dashboard | / | All logged in |
 | About / Contact | /Home/About, /Home/Contact | Everyone |
-| Employees (list, create, details, edit, delete, edit balance) | /Employees/... | Admin |
-| Departments (list, create, details, edit, delete) | /Departments/... | Admin |
-| Leave Types (list, create, edit, delete) | /LeaveTypes/... | Admin |
-| Leave Requests (list, file, edit, details, cancel) | /LeaveRequests/... | All (Admin sees all, read-only) |
-| Overtime Requests | /OvertimeRequests/... | All |
-| Undertime Requests | /UndertimeRequests/... | All |
-| Approvals | /Approvals | Admin, Manager |
+| Employees (list, create, details, edit, delete, edit balance) | /Employee/... | Admin |
+| Departments (list, create, details, edit, delete) | /Department/... | Admin |
+| Leave Types (list, create, edit, delete) | /LeaveType/... | Admin |
+| Leave Requests (list, file, edit, details, cancel) | /LeaveRequest/... | All (Admin sees all, read-only) |
+| Overtime Requests | /OvertimeRequest/... | All |
+| Undertime Requests | /UndertimeRequest/... | All |
+| Approvals | /Approval | Admin, Manager |
 | Request History + timeline | /RequestHistory, /RequestHistory/Details | All (scoped by role) |
 
 ---
 
 ## 9. Test Summary
-Details are in `docs/testing/TestPlan.md` and `docs/testing/TestCases.md`.
-
-| Suite | Test results | Latest run (2026-11-26) |
-|---|---|---|
-| Unit (NUnit) | 107 | 107 passed |
-| UI (Playwright), all | 47 | 47 passed |
-| UI, smoke only | 11 | 11 passed |
+Testing is on hold until the team confirms the testing deliverables with the professor.

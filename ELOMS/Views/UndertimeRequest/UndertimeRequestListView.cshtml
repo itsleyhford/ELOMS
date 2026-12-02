@@ -1,0 +1,61 @@
+@model PagedResult<UndertimeRequest>
+@{
+    ViewData["Title"] = "Undertime Requests";
+    var status = ViewData["Status"] as RequestStatus?;
+}
+<div class="page-header">
+    <h1>@(User.IsAdmin() ? "All Undertime Requests" : "My Undertime Requests")</h1>
+    @if (User.GetEmployeeId() != null)
+    {
+        <a asp-action="Create" class="btn btn-primary" data-test="undertime-create"><i class="bi bi-plus-lg"></i> File Undertime</a>
+    }
+</div>
+<form method="get" class="card p-3 mb-3">
+    <div class="row g-2"><div class="col-md-4">
+        <select name="status" class="form-select" data-test="undertime-filter-status" onchange="this.form.submit()">
+            <option value="">All statuses</option>
+            @foreach (var s in Enum.GetValues<RequestStatus>())
+            {
+                <option value="@s" selected="@(status == s)">@s</option>
+            }
+        </select>
+    </div></div>
+</form>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0" data-test="undertime-table">
+            <thead class="table-light">
+                <tr>
+                    @if (User.IsAdmin()) { <th>Employee</th> }
+                    <th>Date</th><th>Time out</th><th class="text-end">Hours</th><th>Reason</th><th>Status</th><th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Items.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4" data-test="empty-row">No undertime requests found.</td></tr>
+                }
+                @foreach (var r in Model.Items)
+                {
+                    <tr data-test="undertime-row" data-id="@r.Id">
+                        @if (User.IsAdmin()) { <td>@r.Employee?.FullName</td> }
+                        <td class="text-nowrap">@r.UtDate.ToString("MMM d, yyyy")</td>
+                        <td class="text-nowrap">@ELOMS.Data.Services.RequestQueryService.FormatTime(r.RequestedTimeOut)</td>
+                        <td class="text-end" data-test="undertime-hours">@r.Hours.ToString("0.##")</td>
+                        <td data-test="undertime-reason-cell">@r.Reason</td>
+                        <td><partial name="_StatusBadge" model="r.Status" /></td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary" data-test="undertime-details" title="View"><i class="bi bi-eye"></i></a>
+                            @if (r.Status == RequestStatus.Pending && r.EmployeeId == User.GetEmployeeId())
+                            {
+                                <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary" data-test="undertime-edit" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a asp-action="Cancel" asp-route-id="@r.Id" class="btn btn-sm btn-outline-danger" data-test="undertime-cancel" title="Cancel"><i class="bi bi-x-circle"></i></a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pager" model="(Model.Page, Model.TotalPages, Model.TotalCount)" />

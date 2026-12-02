@@ -1,0 +1,15 @@
+@model UndertimeRequestFormViewModel
+@{
+    ViewData["Title"] = "Edit Undertime";
+}
+<div class="page-header"><h1>Edit Undertime Request</h1></div>
+<div class="card p-4">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" data-test="undertime-form">
+        <partial name="_UndertimeRequestForm" model="Model" />
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary" data-test="undertime-submit"><i class="bi bi-save"></i> Save Changes</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

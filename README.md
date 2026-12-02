@@ -1,8 +1,7 @@
 # ELOMS — Employee Leave and Overtime Management System
 
 ASP.NET Core MVC (.NET 10) web application for filing and approving leave, overtime and undertime
-requests. Final Project — ASP.NET MVC Web Application (BSIT, University of Cebu – Banilad), also used
-for TESTQUA (Software Testing).
+requests. Final Project — ASP.NET MVC Web Application (BSIT, University of Cebu – Banilad).
 
 ## 1. Requirements
 
@@ -10,11 +9,11 @@ for TESTQUA (Software Testing).
 |---|---|
 | .NET SDK | 10.0 (`dotnet --list-sdks`) |
 | MySQL Server | 8.0.16 or later (XAMPP/MySQL Workbench is fine) |
-| PowerShell 7 (`pwsh`) | only to install the Playwright browsers for UI tests |
+| Visual Studio 2022 (optional) | open `ELOMS.sln` |
 | A browser | any modern browser |
 
-Packages (restored automatically): EF Core 9.0.x + Pomelo.EntityFrameworkCore.MySql 9.0.0, NUnit 4.3.2,
-Microsoft.Playwright.NUnit.
+Packages (restored automatically): EF Core 9.0.x (+ EF Core Design for migrations) and
+Pomelo.EntityFrameworkCore.MySql 9.0.0.
 
 ## 2. Database setup
 
@@ -25,13 +24,22 @@ Microsoft.Playwright.NUnit.
 
 To reset the demo data, run both scripts again (script 01 drops and recreates the database).
 
+**Alternative: EF Core migrations.** The project also has an `InitialCreate` migration in
+`ELOMS/Migrations/` that builds the same tables. On an empty database you can run it instead of
+script 01, then run `02_seed_data.sql` for the demo data:
+
+- Visual Studio: Tools → NuGet Package Manager → Package Manager Console, then `Update-Database`
+- CLI: `dotnet ef database update --project ELOMS` (needs `dotnet tool install --global dotnet-ef --version 9.0.11`)
+
+Do not run the migration on a database that script 01 already created (the tables already exist).
+
 ## 3. Connection string (user-secrets)
 
 `appsettings.json` only has a default for XAMPP (`root`, empty password). If your MySQL user has a
 password, store the connection string in **user-secrets** (never in appsettings.json):
 
 ```bash
-cd src/ELOMS.Web
+cd ELOMS
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=eloms_db;User=root;Password=YOUR_PASSWORD;"
 ```
 
@@ -39,7 +47,7 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;
 
 ```bash
 dotnet build
-dotnet run --project src/ELOMS.Web --launch-profile https
+dotnet run --project ELOMS --launch-profile https
 ```
 
 Open https://localhost:7001. The first time, trust the development certificate with
@@ -64,7 +72,7 @@ The app works fully without AI. To turn it on, store an Anthropic API key in use
 environment variable `Ai__ApiKey`):
 
 ```bash
-cd src/ELOMS.Web
+cd ELOMS
 dotnet user-secrets set "Ai:ApiKey" "YOUR_API_KEY"
 ```
 
@@ -75,41 +83,27 @@ dotnet user-secrets set "Ai:ApiKey" "YOUR_API_KEY"
 The model is set in `appsettings.json` (`Ai:Model`). Without a key the buttons are disabled with a
 friendly message.
 
-## 6. Tests
+## 6. Testing
 
-### Unit tests (no browser, no database)
-
-```bash
-dotnet test tests/ELOMS.UnitTests
-```
-
-### UI tests (Playwright)
-
-1. Run both SQL scripts (fresh seed) and start the app: `dotnet run --project src/ELOMS.Web --launch-profile https`
-2. In a second terminal:
-
-```bash
-dotnet build tests/ELOMS.UITests
-pwsh tests/ELOMS.UITests/bin/Debug/net10.0/playwright.ps1 install   # first time only
-dotnet test tests/ELOMS.UITests --settings tests/ELOMS.UITests/ELOMS.UITests.runsettings
-dotnet test tests/ELOMS.UITests --filter "Category=smoke"
-```
-
-Change the URL with the `BASE_URL` environment variable (default `https://localhost:7001`).
-To watch the browser, set `<Headless>false</Headless>` in `ELOMS.UITests.runsettings`.
-Screenshots of failed tests are saved in `tests/ELOMS.UITests/bin/Debug/net10.0/screenshots/`.
-
-Test documentation: `docs/testing/TestPlan.md` and `docs/testing/TestCases.md` (with execution log).
+Testing is on hold: the test projects and test documents were removed while the team confirms with
+the professor what the testing deliverables should be.
 
 ## 7. Project structure
 
 ```
+ELOMS.sln            solution (1 project)
 database/            SQL scripts (official database deliverable)
-docs/                SRS, test plan, test cases
-src/ELOMS.Web/       MVC app: Controllers, Models (entities), ViewModels, Data (AppDbContext),
-                     Services (business rules + AI), Views, wwwroot (css, approvals.js, leave-balance.js)
-tests/ELOMS.UnitTests/  NUnit tests for services and validation attributes
-tests/ELOMS.UITests/    Playwright tests: Pages / Tests / TestData / Utils (TESTQUA structure)
+docs/                SRS, presentation outline
+ELOMS/               the MVC project, same layout as the class sample:
+  Controllers/       HomeController, EmployeeController, LeaveRequestController, ... (+ Extensions/)
+  Data/              ApplicationDbContext.cs (+ Services/ with the business rules and AI assistant)
+  Migrations/        EF Core migrations (InitialCreate)
+  Models/            ErrorViewModel.cs, entity classes (+ Enums/, ViewModels/, Validation/)
+  Views/             one folder per controller: AddEmployeeView, EditEmployeeView, DetailsEmployeeView,
+                     DeleteEmployeeView, EmployeeListView, _EmployeeForm, ...; Shared/; _ViewImports; _ViewStart
+  wwwroot/           css, approvals.js, leave-balance.js, Bootstrap/jQuery
+  appsettings.json
+  Program.cs
 ```
 
 ## 8. Known notes
@@ -118,5 +112,4 @@ tests/ELOMS.UITests/    Playwright tests: Pages / Tests / TestData / Utils (TEST
   Fixing it means adding a direct reference to a newer MySqlConnector, a new package that needs the
   team's approval first (CLAUDE.md §9).
 - Bootstrap Icons load from the jsDelivr CDN, so icons need internet access.
-- The team names on About/Contact are placeholders: edit `src/ELOMS.Web/ViewModels/ProjectTeam.cs`
-  and `TestConfig.TeamMembers` in the UI tests together.
+- The team names on About/Contact are placeholders: edit `ELOMS/Models/ViewModels/ProjectTeam.cs`.

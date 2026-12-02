@@ -1,0 +1,37 @@
+@model EmployeeFormViewModel
+@{
+    ViewData["Title"] = "New Employee";
+}
+<div class="page-header"><h1>New Employee</h1></div>
+<div class="card p-4">
+    <form asp-action="Create" method="post" data-test="employee-form">
+        <partial name="_EmployeeForm" model="Model" />
+        <hr />
+        <h2 class="h6">Login account <small class="text-muted fw-normal">(optional)</small></h2>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="Username" class="form-label"></label>
+                <input asp-for="Username" class="form-control" autocomplete="off" data-test="employee-username-input" />
+                <span asp-validation-for="Username" class="text-danger small" data-test="error-Username"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" data-test="employee-password-input" />
+                <span asp-validation-for="Password" class="text-danger small" data-test="error-Password"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Role" class="form-label"></label>
+                <select asp-for="Role" class="form-select" data-test="employee-role-input">
+                    <option value="@UserRole.Employee">Employee</option>
+                    <option value="@UserRole.Manager">Manager</option>
+                </select>
+                <span asp-validation-for="Role" class="text-danger small" data-test="error-Role"></span>
+            </div>
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary" data-test="employee-save"><i class="bi bi-save"></i> Save</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
