@@ -77,10 +77,10 @@ ELDNET/                               # solution folder
 └── ELOMS/                            # the MVC project (shows as "ELOMS" in Solution Explorer)
     ├── ELOMS.csproj                  # <RootNamespace>ELOMS</RootNamespace>
     ├── Properties/launchSettings.json
-    ├── wwwroot/ (css/site.css, js/approvals.js, js/leave-balance.js, lib/)
+    ├── wwwroot/ (css/site.css, js/approvals.js, js/leave-balance.js, js/auth.js, lib/ incl. bootstrap-icons + manrope font)
     ├── Controllers/
-    │   ├── HomeController.cs             # Dashboard, About, Contact, Error
-    │   ├── AccountController.cs          # Login, Logout, AccessDenied
+    │   ├── HomeController.cs             # Landing (anonymous) / Dashboard, About, Contact, Error
+    │   ├── AccountController.cs          # Login, Register (self-registration, inactive until HR activates), Logout, AccessDenied
     │   ├── DepartmentController.cs
     │   ├── EmployeeController.cs
     │   ├── LeaveTypeController.cs

@@ -2,34 +2,34 @@
     ViewData["Title"] = "About";
     var team = ProjectTeam.Members;
 }
-<div class="page-header"><h1 data-test="about-title">About ELOMS</h1></div>
-
-<div class="card p-4 mb-4">
-    <h2 class="h5">Employee Leave and Overtime Management System</h2>
-    <p class="mb-2" data-test="about-description">
-        ELOMS is a web application for managing employee leave applications, overtime requests and undertime
-        requests. Employees file requests online, managers and HR approve or reject them, and every action is
-        recorded in a request history.
-    </p>
-    <div class="row g-3 mt-1">
-        <div class="col-md-4"><div class="border rounded p-3 h-100"><i class="bi bi-people text-primary"></i> <strong>Employee management</strong><br /><small class="text-muted">Profiles, departments and employment information.</small></div></div>
-        <div class="col-md-4"><div class="border rounded p-3 h-100"><i class="bi bi-sun text-primary"></i> <strong>Leave, overtime &amp; undertime</strong><br /><small class="text-muted">File requests and track remaining leave balances.</small></div></div>
-        <div class="col-md-4"><div class="border rounded p-3 h-100"><i class="bi bi-check2-square text-primary"></i> <strong>Approvals &amp; tracking</strong><br /><small class="text-muted">Approve or reject requests and view the full history.</small></div></div>
+<section class="about-intro">
+    <div>
+        <h1 data-test="about-title">About ELOMS, a <em>calmer</em> way to handle time off.</h1>
+        <p class="lead" data-test="about-description">
+            ELOMS is a web application for managing employee leave applications, overtime requests and undertime
+            requests. Employees file requests online, managers and HR approve or reject them, and every action is
+            recorded in a request history.
+        </p>
+        <p class="text-muted small mb-0">
+            Built with ASP.NET Core MVC (.NET 10), Entity Framework Core 9 with MySQL and Bootstrap 5.
+            Final Project — ASP.NET MVC Web Application, BSIT, University of Cebu – Banilad.
+        </p>
     </div>
-    <p class="text-muted small mt-3 mb-0">
-        Built with ASP.NET Core MVC (.NET 10), Entity Framework Core 9 with MySQL, Bootstrap 5, NUnit and Playwright.
-        Final Project — ASP.NET MVC Web Application, BSIT, University of Cebu – Banilad.
-    </p>
-</div>
+    <div class="feature-list">
+        <div><i class="bi bi-people"></i><strong>Employee management</strong><small>Profiles, departments and employment information.</small></div>
+        <div><i class="bi bi-sun"></i><strong>Leave, overtime &amp; undertime</strong><small>File requests and track remaining leave balances.</small></div>
+        <div><i class="bi bi-check2-square"></i><strong>Approvals &amp; tracking</strong><small>Approve or reject requests and view the full history.</small></div>
+    </div>
+</section>
 
-<h2 class="h5 mb-3">The team</h2>
+<h2 class="h4 mb-3">The team</h2>
 <div class="row g-3" data-test="team-list">
     @foreach (var m in team)
     {
         <div class="col-sm-6 col-lg-3">
-            <div class="card p-3 text-center h-100" data-test="team-member">
-                <div class="mx-auto team-avatar bg-primary-subtle text-primary mb-2">@m.Name[0]</div>
-                <div class="fw-semibold" data-test="team-member-name">@m.Name</div>
+            <div class="card p-4 h-100" data-test="team-member">
+                <div class="team-avatar mb-3">@m.Name[0]</div>
+                <div class="fw-bold" data-test="team-member-name">@m.Name</div>
                 <small class="text-muted">@m.Role</small>
             </div>
         </div>

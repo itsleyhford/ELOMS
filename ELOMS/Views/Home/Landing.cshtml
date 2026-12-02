@@ -1,0 +1,96 @@
+@{
+    ViewData["Title"] = "Leave and overtime, sorted";
+    ViewData["MainClass"] = "landing";
+    // Sample week for the hero illustration: the leave runs Thu to Tue, and only Mon–Fri count.
+    var days = new[] { ("Thu", "11", true), ("Fri", "12", true), ("Sat", "13", false), ("Sun", "14", false), ("Mon", "15", true), ("Tue", "16", true) };
+}
+
+<section class="land-hero" data-test="landing-hero">
+    <div class="land-hero-copy">
+        <h1>Time off, overtime and undertime. <em>Filed</em> in a minute, decided in a click.</h1>
+        <p class="lead">ELOMS replaces paper leave slips with one place where employees file requests, managers approve their team, and HR sees every balance and every decision.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg" data-test="landing-login">Sign in <i class="bi bi-arrow-right ms-1"></i></a>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary btn-lg" data-test="landing-register">Create an account</a>
+        </div>
+        <p class="land-note"><i class="bi bi-info-circle"></i> New accounts are activated by HR before the first sign-in.</p>
+    </div>
+
+    @* The "leave slip": a drawn version of the old paper form, now approved online. *@
+    <div class="slip-stage" aria-hidden="true">
+        <div class="slip slip-back"></div>
+        <div class="slip">
+            <div class="slip-head">
+                <span class="slip-kind"><i class="bi bi-sun"></i> Vacation leave</span>
+                <span class="slip-no">LR-0042</span>
+            </div>
+            <div class="slip-who">
+                <span class="avatar">JD</span>
+                <div><strong>Juan Dela Peña</strong><small>Information Technology</small></div>
+            </div>
+            <div class="slip-days">
+                @foreach (var (name, num, working) in days)
+                {
+                    <div class="slip-day @(working ? "is-on" : "is-off")"><small>@name</small><span>@num</span></div>
+                }
+            </div>
+            <div class="slip-sum">
+                <span>Dec 11 – Dec 16</span>
+                <strong>4 working days</strong>
+            </div>
+            <div class="slip-perf"></div>
+            <div class="slip-foot">
+                <div><small>Balance after</small><strong>11 of 15 days</strong></div>
+                <div><small>Reviewed by</small><strong>Manager, IT</strong></div>
+            </div>
+            <div class="slip-stamp">Approved</div>
+        </div>
+    </div>
+</section>
+
+<section class="land-flow" aria-labelledby="flow-title">
+    <h2 id="flow-title">From request to record, in three moves</h2>
+    <ol class="flow">
+        <li>
+            <i class="bi bi-pencil-square"></i>
+            <strong>File it</strong>
+            <span>Pick leave, overtime or undertime. ELOMS counts the working days, checks your balance and stops overlaps before you submit.</span>
+        </li>
+        <li>
+            <i class="bi bi-check2-circle"></i>
+            <strong>Get a decision</strong>
+            <span>Your department manager approves or rejects from one queue, without reloading the page. An AI summary can help them decide.</span>
+        </li>
+        <li>
+            <i class="bi bi-clock-history"></i>
+            <strong>It stays on record</strong>
+            <span>Every submission, approval, rejection and cancellation is logged, so the history is always there when HR needs it.</span>
+        </li>
+    </ol>
+</section>
+
+<section class="land-roles" aria-labelledby="roles-title">
+    <h2 id="roles-title">Built around three roles</h2>
+    <div class="roles">
+        <div>
+            <h3>Employees</h3>
+            <p>File and edit pending requests, cancel what is no longer needed, and see remaining leave at a glance.</p>
+        </div>
+        <div>
+            <h3>Managers</h3>
+            <p>Approve or reject requests from their own department, with remarks, and follow their team's history.</p>
+        </div>
+        <div>
+            <h3>HR / Admin</h3>
+            <p>Manage employees, departments, leave types and balances, activate new accounts, and approve anything.</p>
+        </div>
+    </div>
+</section>
+
+<section class="land-cta">
+    <h2>Ready when your team is.</h2>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Account" asp-action="Register" class="btn btn-blade btn-lg">Create an account</a>
+        <a asp-controller="Home" asp-action="About" class="btn btn-ghost-light btn-lg">About the project</a>
+    </div>
+</section>

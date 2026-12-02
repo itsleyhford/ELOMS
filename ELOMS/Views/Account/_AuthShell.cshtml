@@ -1,0 +1,37 @@
+@model AuthViewModel
+@{
+    // Both forms live in one card. A dark "blade" panel covers the form that is not in use and
+    // slides across (one translateX) when the user switches; see wwwroot/js/auth.js.
+    var registerMode = Model.ShowRegister;
+    ViewData["Departments"] = Model.Departments;
+}
+<div class="auth-card @(registerMode ? "is-register" : "")" data-auth-card data-test="auth-card">
+    <section class="auth-pane auth-pane-register" aria-label="Create account" inert="@(registerMode ? null : "inert")">
+        <partial name="_RegisterForm" for="Register" />
+    </section>
+    <section class="auth-pane auth-pane-login" aria-label="Sign in" inert="@(registerMode ? "inert" : null)">
+        <partial name="_LoginForm" for="Login" />
+    </section>
+
+    <div class="auth-blade">
+        <div class="auth-blade-inner">
+            <a asp-controller="Home" asp-action="Index" class="auth-brand"><span class="brand-mark" aria-hidden="true"><i class="bi bi-calendar2-check"></i></span> ELOMS</a>
+
+            <div class="blade-copy blade-copy-login">
+                <h2>New here?<br /><em>Start</em> on the right foot.</h2>
+                <p>Register with your work details. Once HR activates your account you can file leave, overtime and undertime in a minute.</p>
+                <a asp-action="Register" class="btn btn-blade" data-auth-switch="register">Create account</a>
+            </div>
+            <div class="blade-copy blade-copy-register">
+                <h2>Already on the team?<br /><em>Welcome</em> back.</h2>
+                <p>Sign in to check your leave balance, follow your requests and see what is waiting for approval.</p>
+                <a asp-action="Login" class="btn btn-blade" data-auth-switch="login">Sign in</a>
+            </div>
+
+            <ul class="blade-facts">
+                <li><i class="bi bi-calendar-week"></i> Working days counted for you</li>
+                <li><i class="bi bi-shield-check"></i> Managers approve their own team</li>
+            </ul>
+        </div>
+    </div>
+</div>

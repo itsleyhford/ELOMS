@@ -1,33 +1,9 @@
-@model LoginViewModel
+@model AuthViewModel
 @{
     ViewData["Title"] = "Login";
 }
-<div class="row justify-content-center py-4">
-    <div class="col-12 login-card">
-        <div class="card p-4">
-            <div class="text-center mb-3">
-                <i class="bi bi-calendar2-check display-5 text-primary"></i>
-                <h1 class="h4 mt-2 mb-0">Sign in to ELOMS</h1>
-                <p class="text-muted small">Employee Leave and Overtime Management System</p>
-            </div>
-            <form asp-action="Login" method="post" novalidate data-test="login-form">
-                <input type="hidden" asp-for="ReturnUrl" />
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" data-test="login-error"></div>
-                <div class="mb-3">
-                    <label asp-for="Username" class="form-label required"></label>
-                    <input asp-for="Username" class="form-control" autocomplete="username" autofocus data-test="login-username" />
-                    <span asp-validation-for="Username" class="text-danger small" data-test="error-Username"></span>
-                </div>
-                <div class="mb-3">
-                    <label asp-for="Password" class="form-label required"></label>
-                    <input asp-for="Password" class="form-control" autocomplete="current-password" data-test="login-password" />
-                    <span asp-validation-for="Password" class="text-danger small" data-test="error-Password"></span>
-                </div>
-                <button type="submit" class="btn btn-primary w-100" data-test="login-submit"><i class="bi bi-box-arrow-in-right"></i> Login</button>
-            </form>
-        </div>
-    </div>
-</div>
+<partial name="_AuthShell" model="Model" />
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/auth.js" asp-append-version="true"></script>
 }

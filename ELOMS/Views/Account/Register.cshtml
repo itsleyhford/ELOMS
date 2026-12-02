@@ -1,0 +1,9 @@
+@model AuthViewModel
+@{
+    ViewData["Title"] = "Create Account";
+}
+<partial name="_AuthShell" model="Model" />
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+}

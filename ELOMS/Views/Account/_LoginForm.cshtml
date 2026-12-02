@@ -1,0 +1,25 @@
+@model LoginViewModel
+<form asp-controller="Account" asp-action="Login" method="post" novalidate class="auth-form" data-test="login-form">
+    <input type="hidden" asp-for="ReturnUrl" />
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-sub">Sign in to file and track your requests.</p>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" data-test="login-error"></div>
+    <div class="mb-3">
+        <label asp-for="Username" class="form-label required"></label>
+        <div class="input-icon">
+            <i class="bi bi-person" aria-hidden="true"></i>
+            <input asp-for="Username" class="form-control" autocomplete="username" placeholder="e.g. employee.juan" data-test="login-username" />
+        </div>
+        <span asp-validation-for="Username" class="text-danger small" data-test="error-Username"></span>
+    </div>
+    <div class="mb-4">
+        <label asp-for="Password" class="form-label required"></label>
+        <div class="input-icon">
+            <i class="bi bi-lock" aria-hidden="true"></i>
+            <input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="Your password" data-test="login-password" />
+        </div>
+        <span asp-validation-for="Password" class="text-danger small" data-test="error-Password"></span>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg w-100" data-test="login-submit">Sign in <i class="bi bi-arrow-right ms-1"></i></button>
+    <p class="auth-switch">No account yet? <a asp-action="Register" data-auth-switch="register" data-test="switch-to-register">Create one</a></p>
+</form>

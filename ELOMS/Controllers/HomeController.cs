@@ -26,10 +26,17 @@ public class HomeController : Controller
         _approvals = approvals;
     }
 
-    /// <summary>Dashboard: what the logged-in user needs to see first.</summary>
-    [Authorize]
+    /// <summary>
+    /// Visitors who are not signed in get the public landing page; signed-in users get their dashboard.
+    /// </summary>
+    [AllowAnonymous]
     public async Task<IActionResult> Index()
     {
+        if (User.Identity?.IsAuthenticated != true)
+        {
+            return View("Landing");
+        }
+
         var employeeId = User.GetEmployeeId();
         var model = new DashboardViewModel
         {
@@ -60,6 +67,8 @@ public class HomeController : Controller
         {
             model.ActiveEmployeesCount = await _db.Employees.CountAsync(e => e.IsActive);
             model.DepartmentsCount = await _db.Departments.CountAsync();
+            // Self-registered accounts that HR has not activated yet (never signed in).
+            model.PendingRegistrationsCount = await _db.Users.CountAsync(u => !u.IsActive && u.LastLoginAt == null && u.EmployeeId != null);
             model.RecentActivity = (await _requests.GetRequestsAsync(new RequestFilter())).Take(5).ToList();
         }
 
