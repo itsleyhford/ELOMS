@@ -23,9 +23,30 @@ public class LoginPage
     public ILocator UsernameError => Form.Locator("[data-test=error-Username]");
     public ILocator PasswordError => Form.Locator("[data-test=error-Password]");
 
+    // These are on every page after logging in (top navigation bar and the dashboard).
+    public ILocator LogoutButton => _page.GetByRole(AriaRole.Button, new() { Name = "Logout" });
+    public ILocator DashboardTitle => _page.Locator("[data-test=dashboard-title]");
+    public ILocator ToastMessage => _page.Locator("[data-test=toast-message]");
+
     public async Task GoToAsync()
     {
         await _page.GotoAsync("/Account/Login");
+    }
+
+    /// <summary>
+    /// Makes sure the login form is showing. If a test before this one left the browser
+    /// logged in (for example it failed before logging out), log out first.
+    /// </summary>
+    public async Task MakeSureLoginFormIsShownAsync()
+    {
+        if (await LogoutButton.CountAsync() > 0)
+        {
+            await LogoutAsync();
+        }
+        if (!_page.Url.Contains("/Account/Login"))
+        {
+            await GoToAsync();
+        }
     }
 
     // Act
@@ -34,5 +55,11 @@ public class LoginPage
         await UsernameInput.FillAsync(username);
         await PasswordInput.FillAsync(password);
         await SignInButton.ClickAsync();
+    }
+
+    public async Task LogoutAsync()
+    {
+        await LogoutButton.ClickAsync();
+        await _page.WaitForURLAsync("**/Account/Login");
     }
 }

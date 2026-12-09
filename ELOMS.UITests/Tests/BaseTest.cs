@@ -3,8 +3,9 @@ using ELOMS.UITests.Utils;
 namespace ELOMS.UITests.Tests;
 
 /// <summary>
-/// Every test class inherits this. It opens the browser before each test and closes it after,
-/// so every test starts with a fresh browser (no cookies, not logged in).
+/// Every test class inherits this. The browser opens ONCE before the first test of the class
+/// and closes after the last one, so you see one Edge window for the whole run.
+/// All tests in the class share the same window (Page) and the same cookies.
 /// </summary>
 public abstract class BaseTest
 {
@@ -14,7 +15,8 @@ public abstract class BaseTest
 
     protected IPage Page { get; private set; } = null!;
 
-    [SetUp]
+    // [OneTimeSetUp] runs once per test class, before its first test.
+    [OneTimeSetUp]
     public async Task OpenBrowser()
     {
         _playwright = await Playwright.CreateAsync();
@@ -42,11 +44,12 @@ public abstract class BaseTest
         Page = await _context.NewPageAsync();
     }
 
-    [TearDown]
+    // [OneTimeTearDown] runs once per test class, after its last test.
+    [OneTimeTearDown]
     public async Task CloseBrowser()
     {
-        // The "?" skips a step if SetUp failed before that object was created
-        // (for example when the browser is not installed).
+        // The "!= null" checks skip a step if OpenBrowser failed before that object was
+        // created (for example when the browser is not installed).
         if (_context != null) await _context.CloseAsync();
         if (_browser != null) await _browser.CloseAsync();
         _playwright?.Dispose();

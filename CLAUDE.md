@@ -9,8 +9,8 @@ how the solution is organized, and the rules for code and database.
 
 - **System:** Employee Leave and Overtime Management System (assigned by our instructor).
 - **Course:** Final Project — ASP.NET MVC Web Application (BSIT, University of Cebu – Banilad).
-- **Testing:** on hold (2026-12-02). The test projects and test documents were removed; the team
-  will ask the professor what the testing deliverables should be before adding any tests back.
+- **Testing:** UI tests restarted 2026-12-09 (TESTQUA course style), one page at a time: Login done,
+  Register next. See §8.
 - **Description:** A system for managing employee leave applications, overtime requests, and
   undertime requests, letting authorized personnel review and process them.
 
@@ -64,7 +64,7 @@ project root besides `Properties` and `wwwroot`.
 
 ```
 ELDNET/                               # solution folder
-├── ELOMS.sln                         # 1 project
+├── ELOMS.sln                         # 2 projects: ELOMS + ELOMS.UITests
 ├── CLAUDE.md
 ├── README.md                         # setup & run instructions (deliverable)
 ├── .gitignore
@@ -189,7 +189,7 @@ the action (do not trust hidden form fields).
 - Status badges: Pending = warning, Approved = success, Rejected = danger, Cancelled = secondary.
 - Delete always goes through a confirmation page/modal.
 - Success/error feedback via TempData toast in `_Layout.cshtml`.
-- Keep the existing `data-test="..."` attributes on inputs, buttons, tables, rows, toasts and status badges (they make browser testing easy if tests come back).
+- Keep the existing `data-test="..."` attributes on inputs, buttons, tables, rows, toasts and status badges (the UI tests use them).
 
 **Controllers**
 - One controller per section. Thin controllers: validate `ModelState`, call services/`ApplicationDbContext`, redirect.
@@ -218,17 +218,18 @@ Rules:
 
 ---
 
-## 8. Testing (on hold)
+## 8. Testing
 
-The unit-test and UI-test projects and `docs/testing/` were removed on 2026-12-02 so the team can
-focus on the web app first. They are still in the git history (commit before the restructure) if
-they are needed again. Do not add test projects back until the team confirms with the professor
-what the testing deliverables should be.
+UI tests live in `ELOMS.UITests/` (in `ELOMS.sln`, next to `ELOMS`; it does NOT reference the app).
+They follow the TESTQUA course: NUnit 4 (`Assert.That`, `Assert.Multiple`, `[TestCase]`, `[Order]`)
+and plain `Microsoft.Playwright` with Edge (`Channel = "msedge"`, `Headless = false`, `SlowMo`).
+Layout: `Pages/` (page objects), `Tests/<Feature>/` with `Tests/BaseTest.cs` (one browser window per
+test class), `Utils/TestConfig.cs`, `eloms.runsettings`. The team adds one page at a time (Login done,
+Register next). The older unit tests and test documents are only in the git history.
 
-Commands for now:
 ```bash
-dotnet build
-dotnet run --project ELOMS --launch-profile https
+dotnet run --project ELOMS --launch-profile https   # terminal 1, keep running
+dotnet test ELOMS.UITests                           # terminal 2
 ```
 
 ---
@@ -245,7 +246,7 @@ dotnet run --project ELOMS --launch-profile https
    7. Approvals (with AJAX) + request history
    8. AI assistant (bonus)
    9. README, SRS draft
-   10. Testing — on hold, see §8
+   10. Testing — UI tests, one page at a time, see §8
 2. After every phase run `dotnet build` (and check the pages you changed in the running app), and report results honestly. Do not say something works without running it.
 3. **Ask before:** changing the database schema after phase 2, changing the stack/package versions, deleting files, or adding a new NuGet package not listed here.
 4. Never commit or print secrets (connection-string passwords, AI keys). Use `dotnet user-secrets` for `ConnectionStrings:DefaultConnection` and `Ai:ApiKey`.
@@ -260,5 +261,5 @@ dotnet run --project ELOMS --launch-profile https
 - [ ] `database/01_create_database.sql` and `database/02_seed_data.sql`
 - [ ] README.md: requirements (.NET SDK, MySQL), DB setup, user-secrets, how to run the app, demo accounts
 - [ ] `docs/SRS.md`: introduction (purpose, scope, definitions), overall description (users/roles, environment, constraints, assumptions), functional requirements per feature (FR-xx), non-functional requirements, use cases, ERD, data dictionary, UI page list
-- [ ] Testing deliverables — waiting on the professor (§8)
+- [ ] UI tests (§8): Login done, Register next
 - [ ] Presentation outline: problem → features demo → MVC structure → database → AI feature

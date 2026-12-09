@@ -94,13 +94,14 @@ friendly message.
 
 ## 6. Testing
 
-Testing is on hold: the test projects and test documents were removed while the team confirms with
-the professor what the testing deliverables should be.
+UI tests (NUnit + Playwright, TESTQUA course style) are in the `ELOMS.UITests` project, next to
+`ELOMS` in the same solution. They cover the Login page so far; Register comes next. See
+[ELOMS.UITests/README.md](ELOMS.UITests/README.md) for how to run them in Visual Studio or VS Code.
 
 ## 7. Project structure
 
 ```
-ELOMS.sln            solution (1 project)
+ELOMS.sln            solution (2 projects: ELOMS, ELOMS.UITests)
 database/            SQL scripts (official database deliverable)
 docs/                SRS, presentation outline
 ELOMS/               the MVC project, same layout as the class sample:
