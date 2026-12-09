@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings for dotnet test (Utils/TestConfig.cs reads them).
+     To change one for a single run, set an environment variable with the same name in the
+     terminal first, e.g.  $env:HEADLESS="true"  (the terminal value wins). -->
+<RunSettings>
+  <TestRunParameters>
+    <!-- Where the ELOMS app is running (the "https" profile in ELOMS/Properties/launchSettings.json). -->
+    <Parameter name="BASE_URL" value="https://localhost:7001" />
+    <!-- msedge = Microsoft Edge installed on Windows; chromium = the browser from "playwright install". -->
+    <Parameter name="BROWSER_CHANNEL" value="msedge" />
+    <!-- false = you can watch the browser; true = runs without a window. -->
+    <Parameter name="HEADLESS" value="false" />
+    <!-- Milliseconds to wait between actions so the demo is easy to follow. -->
+    <Parameter name="SLOWMO" value="300" />
+  </TestRunParameters>
+  <NUnit>
+    <!-- One test at a time: each test opens its own browser window. -->
+    <NumberOfTestWorkers>1</NumberOfTestWorkers>
+  </NUnit>
+</RunSettings>
