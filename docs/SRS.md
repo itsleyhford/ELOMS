@@ -32,7 +32,7 @@ status change. Payroll computation, attendance (time in/out) and email notificat
 | Admin (HR) | Account with full access; has no employee record |
 
 ### 1.4 References
-CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation.
+Course final project specification, ASP.NET Core MVC documentation, EF Core documentation.
 
 ---
 

@@ -1,6 +1,6 @@
 @model RequestStatus
 @{
-    // Pending = warning, Approved = success, Rejected = danger, Cancelled = secondary (CLAUDE.md §6).
+    // Pending = warning, Approved = success, Rejected = danger, Cancelled = secondary.
     var css = Model switch
     {
         RequestStatus.Pending => "text-bg-warning",
