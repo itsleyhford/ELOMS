@@ -97,30 +97,13 @@ Inactive), edit the employee and tick **Active**.
   says so and the button reads **Deactivate**).
 - The sloth mascot appears on most pages; tap it for a reaction (`wwwroot/js/mascot.js`).
 
-## 5. AI Request Assistant (optional bonus)
-
-The app works fully without AI. To turn it on, store an Anthropic API key in user-secrets (or the
-environment variable `Ai__ApiKey`):
-
-```bash
-cd ELOMS
-dotnet user-secrets set "Ai:ApiKey" "YOUR_API_KEY"
-```
-
-- Leave/overtime/undertime forms: **Help me write the reason** turns short notes into a clear reason.
-- Approvals page: **AI summary** summarizes the request with the remaining balance, requests filed this
-  month and teammates on leave at the same time. The AI only advises; the manager decides.
-
-The model is set in `appsettings.json` (`Ai:Model`). Without a key the buttons are disabled with a
-friendly message.
-
-## 6. Testing
+## 5. Testing
 
 UI tests (NUnit + Playwright, TESTQUA course style) are in the `ELOMS.UITests` project, next to
 `ELOMS` in the same solution. They cover the Login page so far; Register comes next. See
 [ELOMS.UITests/README.md](ELOMS.UITests/README.md) for how to run them in Visual Studio or VS Code.
 
-## 7. Project structure
+## 6. Project structure
 
 ```
 ELOMS.sln            solution (2 projects: ELOMS, ELOMS.UITests)
@@ -128,7 +111,7 @@ database/            SQL scripts (official database deliverable)
 docs/                SRS, presentation outline
 ELOMS/               the MVC project, same layout as the class sample:
   Controllers/       HomeController, EmployeeController, LeaveRequestController, ... (+ Extensions/)
-  Data/              ApplicationDbContext.cs (+ Services/ with the business rules and AI assistant)
+  Data/              ApplicationDbContext.cs (+ Services/ with the business rules)
   Migrations/        EF Core migrations (InitialCreate)
   Models/            ErrorViewModel.cs, entity classes (+ Enums/, ViewModels/, Validation/)
   Views/             one folder per controller: AddEmployeeView, EditEmployeeView, DetailsEmployeeView,
@@ -140,7 +123,7 @@ ELOMS/               the MVC project, same layout as the class sample:
   Program.cs
 ```
 
-## 8. Known notes
+## 7. Known notes
 
 - `dotnet build` shows warning **NU1902** for MySqlConnector 2.4.0, which Pomelo 9.0.0 brings in.
   Fixing it means adding a direct reference to a newer MySqlConnector, a new package that needs the

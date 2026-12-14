@@ -2,7 +2,6 @@
 @{
     ViewData["Title"] = "Approvals";
     var kind = ViewData["Kind"] as RequestKind?;
-    var aiEnabled = (bool)ViewData["AiEnabled"]!;
 }
 <div class="page-header">
     <div>
@@ -38,11 +37,6 @@
     </div>
 </form>
 
-@if (!aiEnabled)
-{
-    <div class="alert alert-light border small" data-test="ai-unavailable"><i class="bi bi-stars"></i> AI summaries are not available right now (no API key configured). Approvals work normally.</div>
-}
-
 <div class="card">
     <div class="table-responsive">
         <table class="table mb-0" data-test="approvals-table">
@@ -68,12 +62,10 @@
                                 <div class="d-flex gap-1 flex-wrap">
                                     <button type="button" class="btn btn-sm btn-success" data-action="approve" data-test="approval-approve"><i class="bi bi-check-lg"></i> Approve</button>
                                     <button type="button" class="btn btn-sm btn-danger" data-action="reject" data-test="approval-reject"><i class="bi bi-x-lg"></i> Reject</button>
-                                    <button type="button" class="btn btn-sm btn-outline-primary" data-action="summary" data-test="approval-ai-summary" disabled="@(!aiEnabled)" title="@(aiEnabled ? "AI summary" : "AI is not configured")"><i class="bi bi-stars"></i> AI summary</button>
                                 </div>
                             </div>
                             <div class="text-danger small mt-1" data-test="approval-error"></div>
                             <div class="text-success small mt-1" data-test="approval-result"></div>
-                            <div class="ai-summary small bg-light border rounded p-2 mt-2 d-none" data-test="approval-ai-text"></div>
                         </td>
                     </tr>
                 }
@@ -87,8 +79,7 @@
     <script>
         window.elomsApprovalUrls = {
             approve: '@Url.Action("Approve")',
-            reject: '@Url.Action("Reject")',
-            summary: '@Url.Action("Summary")'
+            reject: '@Url.Action("Reject")'
         };
     </script>
     <script src="~/js/approvals.js" asp-append-version="true"></script>

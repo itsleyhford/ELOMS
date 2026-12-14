@@ -53,14 +53,13 @@ CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation
 - ASP.NET Core MVC with Razor views; EF Core 9 with Pomelo MySQL provider.
 - Cookie authentication with the application's own `users` table; passwords hashed with `PasswordHasher`.
 - SQL scripts are the official database deliverable.
-- Secrets (database password, AI key) are kept in user-secrets or environment variables.
+- Secrets (the database password) are kept in user-secrets or environment variables.
 
 ### 2.4 Assumptions and dependencies
 - One work shift, Monday–Friday, ending at 5:00 PM. Public holidays are not excluded from leave days.
 - A leave that crosses New Year is charged to the balance of the year it starts in.
 - The late-filing exception (FR-15) applies to the leave type named "Sick"; renaming that type removes it.
 - Each employee has at most one login account.
-- The AI feature depends on an external AI API and an API key; the system works without it.
 
 ---
 
@@ -133,13 +132,6 @@ CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation
 | FR-33 | The system shall have About and Contact pages showing application details, the authors (team names and roles) and contact information. They are linked from the signed-out pages. |
 | FR-42 | The sloth mascot shown on the pages shall react with a short message when tapped or clicked. |
 
-### 3.8 AI Request Assistant (bonus)
-| ID | Requirement |
-|---|---|
-| FR-34 | "Help me write the reason" shall turn the employee's notes into a professional reason that the employee can edit. |
-| FR-35 | "AI summary" shall summarize a pending request with balance, monthly request count and teammate overlaps; it only advises. |
-| FR-36 | Without an API key, or on error, AI buttons are disabled or show a friendly message and the rest of the system works. |
-
 ---
 
 ## 4. Non-Functional Requirements
@@ -173,7 +165,6 @@ CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation
 | UC-08 | Approve / reject | Manager, Admin | Approvals → (remarks) → Approve/Reject → badge updates | No remarks on reject → error; own request not listed |
 | UC-09 | View history | All | History → filter → timeline | — |
 | UC-11 | Activate registered account | Admin | Dashboard card or Employees (Inactive) → Edit → tick Active → Save | — |
-| UC-10 | Get AI help | Employee, Manager | Click AI button → text/summary appears | No key/failure → friendly message |
 
 ---
 

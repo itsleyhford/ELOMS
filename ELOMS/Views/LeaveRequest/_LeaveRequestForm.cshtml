@@ -36,9 +36,8 @@
     </div>
     <div class="col-12">
         <label asp-for="Reason" class="form-label required"></label>
-        <textarea asp-for="Reason" class="form-control" rows="3" placeholder="Short notes are fine, e.g. 'sister wedding iloilo'" data-test="leave-reason"></textarea>
+        <textarea asp-for="Reason" class="form-control" rows="3" placeholder="e.g. Attending my sister's wedding in Iloilo" data-test="leave-reason"></textarea>
         <span asp-validation-for="Reason" class="text-danger small" data-test="error-Reason"></span>
-        <partial name="_AiReasonButton" model="@Url.Action("ImproveReason")" />
     </div>
 </div>
 <p class="text-muted small mt-3 mb-0">Only Monday to Friday are counted. Leave may start up to 30 days in the past (sick leave may be filed later).</p>

@@ -3,7 +3,6 @@ using ELOMS.Controllers.Extensions;
 using ELOMS.Models;
 using ELOMS.Models.Enums;
 using ELOMS.Data.Services;
-using ELOMS.Data.Services.Ai;
 using ELOMS.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,17 +19,15 @@ public class LeaveRequestController : Controller
     private readonly LeaveBalanceService _balances;
     private readonly RequestValidationService _rules;
     private readonly ApprovalService _approvals;
-    private readonly IAiAssistant _ai;
 
     public LeaveRequestController(ApplicationDbContext db, LeaveDayCalculator calculator, LeaveBalanceService balances,
-        RequestValidationService rules, ApprovalService approvals, IAiAssistant ai)
+        RequestValidationService rules, ApprovalService approvals)
     {
         _db = db;
         _calculator = calculator;
         _balances = balances;
         _rules = rules;
         _approvals = approvals;
-        _ai = ai;
     }
 
     /// <summary>Employees and managers see their own leave requests; the Admin sees everyone's.</summary>
@@ -237,21 +234,6 @@ public class LeaveRequestController : Controller
             remaining = _balances.GetRemaining(balance),
             requiresAttachment = balance.LeaveType?.RequiresAttachment ?? false
         });
-    }
-
-    /// <summary>AJAX (AI bonus): turns short notes into a professional reason.</summary>
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ImproveReason([FromBody] AiReasonViewModel input)
-    {
-        if (!_ai.IsEnabled || string.IsNullOrWhiteSpace(input.Notes))
-        {
-            return Json(new { success = false, message = "AI assistant is not available right now. You can still type the reason yourself." });
-        }
-        var text = await _ai.ImproveReasonAsync(input.Notes, "leave");
-        return text == null
-            ? Json(new { success = false, message = "AI assistant is not available right now. You can still type the reason yourself." })
-            : Json(new { success = true, text });
     }
 
     /// <summary>

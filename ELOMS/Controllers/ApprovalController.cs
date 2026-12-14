@@ -2,7 +2,6 @@ using ELOMS.Data;
 using ELOMS.Controllers.Extensions;
 using ELOMS.Models.Enums;
 using ELOMS.Data.Services;
-using ELOMS.Data.Services.Ai;
 using ELOMS.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,14 +20,12 @@ public class ApprovalController : Controller
     private readonly ApplicationDbContext _db;
     private readonly ApprovalService _approvals;
     private readonly RequestQueryService _requests;
-    private readonly IAiAssistant _ai;
 
-    public ApprovalController(ApplicationDbContext db, ApprovalService approvals, RequestQueryService requests, IAiAssistant ai)
+    public ApprovalController(ApplicationDbContext db, ApprovalService approvals, RequestQueryService requests)
     {
         _db = db;
         _approvals = approvals;
         _requests = requests;
-        _ai = ai;
     }
 
     public async Task<IActionResult> Index(RequestKind? kind, string? search, int? departmentId, int page = 1)
@@ -56,7 +53,6 @@ public class ApprovalController : Controller
         var items = (await _requests.GetRequestsAsync(filter)).OrderBy(i => i.FiledAt);
         ViewData["Kind"] = kind;
         ViewData["Search"] = search;
-        ViewData["AiEnabled"] = _ai.IsEnabled;
         return View("ApprovalListView", PagedResult<HistoryItemViewModel>.Create(items, page, 15));
     }
 
@@ -67,36 +63,6 @@ public class ApprovalController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public Task<IActionResult> Reject([FromBody] ApprovalActionViewModel input) => Process(input, approve: false);
-
-    /// <summary>AI summary (bonus). The AI only advises; the manager still decides.</summary>
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Summary([FromBody] ApprovalActionViewModel input)
-    {
-        const string unavailable = "AI summary is not available right now. Please review the request details.";
-        if (!_ai.IsEnabled)
-        {
-            return Json(new { success = false, message = unavailable });
-        }
-
-        var request = await _approvals.FindAsync(input.Kind, input.Id);
-        if (request?.Employee == null)
-        {
-            return Json(new { success = false, message = "Request not found." });
-        }
-        var role = User.IsAdmin() ? UserRole.Admin : UserRole.Manager;
-        var dept = await _approvals.GetDepartmentIdAsync(User.GetEmployeeId());
-        if (!_approvals.CanManage(role, dept, request.Employee.DepartmentId))
-        {
-            return Json(new { success = false, message = "You can only view requests of your department." });
-        }
-
-        var context = await _approvals.BuildSummaryContextAsync(request);
-        var summary = await _ai.SummarizeRequestAsync(context);
-        return summary == null
-            ? Json(new { success = false, message = unavailable })
-            : Json(new { success = true, summary });
-    }
 
     private async Task<IActionResult> Process(ApprovalActionViewModel input, bool approve)
     {

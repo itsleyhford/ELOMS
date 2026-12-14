@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text.Json.Serialization;
 using ELOMS.Data;
 using ELOMS.Data.Services;
-using ELOMS.Data.Services.Ai;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -47,9 +46,6 @@ builder.Services.AddSingleton<RequestValidationService>();
 builder.Services.AddScoped<LeaveBalanceService>();
 builder.Services.AddScoped<ApprovalService>();
 builder.Services.AddScoped<RequestQueryService>();
-
-// AI assistant (bonus). Works without a key: the buttons are simply disabled.
-builder.Services.AddHttpClient<IAiAssistant, AiAssistant>();
 
 var app = builder.Build();
 

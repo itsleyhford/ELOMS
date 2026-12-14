@@ -602,7 +602,6 @@ a.stat:hover .stat-hint .bi { transform: translateX(3px); }
 
 .timeline li:first-child::before { border-color: var(--tomato); }
 
-.ai-summary { white-space: pre-line; }
 
 /* ---------- About / Contact ---------- */
 .about-intro {
