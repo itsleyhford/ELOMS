@@ -10,7 +10,7 @@ namespace ELOMS.UITests.Tests.Auth;
 // Each test follows Find -> Act -> Read -> Compare: find the elements, do the action,
 // read what the page shows, then assert it (printing a value is not a test).
 [TestFixture]
-[Category("Login")]
+[Category("Auth")]
 public class LoginTests : BaseTest
 {
     private LoginPage _loginPage = null!;
@@ -24,7 +24,7 @@ public class LoginTests : BaseTest
         await _loginPage.MakeSureLoginFormIsShownAsync();
     }
 
-    [Test, Order(1)]
+    [Test, Order(1), Category("regression")]
     public async Task EmptyFields_ShowRequiredMessages()
     {
         await _loginPage.LoginAsync("", "");
@@ -40,7 +40,7 @@ public class LoginTests : BaseTest
         });
     }
 
-    [Test, Order(2)]
+    [Test, Order(2), Category("regression")]
     public async Task EmptyPassword_ShowsOnlyThePasswordMessage()
     {
         await _loginPage.LoginAsync("employee.juan", "");
@@ -55,7 +55,7 @@ public class LoginTests : BaseTest
         });
     }
 
-    [Test, Order(3)]
+    [Test, Order(3), Category("regression")]
     public async Task WrongPassword_ShowsInvalidLoginError()
     {
         await _loginPage.LoginAsync("employee.juan", "WrongPassword1");
@@ -71,7 +71,7 @@ public class LoginTests : BaseTest
         });
     }
 
-    [Test, Order(4)]
+    [Test, Order(4), Category("regression")]
     public async Task UnknownUsername_ShowsTheSameError()
     {
         await _loginPage.LoginAsync("no.such.user", TestConfig.DemoPassword);
@@ -81,9 +81,24 @@ public class LoginTests : BaseTest
         Assert.That(error, Does.Contain("Invalid username or password."));
     }
 
+    // An account that HR has not activated (or deactivated) cannot sign in.
+    [Test, Order(6), Category("regression")]
+    public async Task InactiveAccount_CannotSignIn()
+    {
+        await _loginPage.LoginAsync("employee.inactive", TestConfig.DemoPassword);
+
+        var error = await _loginPage.ErrorSummary.InnerTextAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(error, Does.Contain("Your account is"), "Inactive accounts get a clear message");
+            Assert.That(Page.Url, Does.Contain("/Account/Login"));
+        });
+    }
+
     // Now the correct input. [TestCase] runs this test once per user, in this order:
     // sign in, check the dashboard, log out, then the next user signs in.
-    [Order(5)]
+    [Order(7), Category("smoke")]
     [TestCase("admin")]
     [TestCase("manager.it")]
     [TestCase("employee.juan")]
