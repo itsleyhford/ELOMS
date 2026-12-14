@@ -161,14 +161,15 @@ public class EmployeeController : Controller
         {
             return NotFound();
         }
-        ViewData["HasHistory"] = await HasRequestHistoryAsync(id);
+        // Tell the Admin up front whether this will be a real delete or a deactivation.
+        ViewData["KeepReason"] = await GetKeepReasonAsync(employee);
         return View("DeleteEmployeeView", employee);
     }
 
     /// <summary>
-    /// Employees with request history are deactivated (is_active = 0) instead of deleted,
-    /// because their requests must stay in the history (FKs are ON DELETE RESTRICT).
-    /// Employees without any request can be deleted for real.
+    /// Employees linked to history (see GetKeepReasonAsync) are deactivated (is_active = 0) instead of
+    /// deleted, because that history must stay complete (FKs are ON DELETE RESTRICT).
+    /// Everyone else can be deleted for real.
     /// </summary>
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
@@ -180,11 +181,8 @@ public class EmployeeController : Controller
             return NotFound();
         }
 
-        var hasHistory = await HasRequestHistoryAsync(id);
-        var processedSomething = employee.User != null && await _db.RequestLogs.AnyAsync(l => l.ActedByUserId == employee.User.Id);
-        var isManagerOfOthers = await _db.Employees.AnyAsync(e => e.ManagerId == id);
-
-        if (hasHistory || processedSomething || isManagerOfOthers)
+        var keepReason = await GetKeepReasonAsync(employee);
+        if (keepReason != null)
         {
             employee.IsActive = false;
             employee.UpdatedAt = DateTime.Now;
@@ -193,7 +191,7 @@ public class EmployeeController : Controller
                 employee.User.IsActive = false;
             }
             await _db.SaveChangesAsync();
-            TempData["Success"] = $"{employee.FullName} has request history, so the record was deactivated instead of deleted.";
+            TempData["Success"] = $"{employee.FullName} {keepReason}, so the record was deactivated instead of deleted.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -232,6 +230,29 @@ public class EmployeeController : Controller
         await _db.SaveChangesAsync();
         TempData["Success"] = $"{balance.LeaveType?.Name} balance updated.";
         return RedirectToAction(nameof(Details), new { id = balance.EmployeeId });
+    }
+
+    /// <summary>
+    /// Why an employee must be kept (deactivated) instead of deleted, or null when a real delete is safe.
+    /// The record is kept when it is linked to history: their own requests, requests they processed
+    /// as a manager, or employees who report to them.
+    /// </summary>
+    private async Task<string?> GetKeepReasonAsync(Employee employee)
+    {
+        if (await HasRequestHistoryAsync(employee.Id))
+        {
+            return "has leave, overtime or undertime requests";
+        }
+        var userId = employee.User?.Id ?? await _db.Users.Where(u => u.EmployeeId == employee.Id).Select(u => (int?)u.Id).FirstOrDefaultAsync();
+        if (userId != null && await _db.RequestLogs.AnyAsync(l => l.ActedByUserId == userId))
+        {
+            return "has approved or rejected requests of other employees";
+        }
+        if (await _db.Employees.AnyAsync(e => e.ManagerId == employee.Id))
+        {
+            return "is the manager of other employees";
+        }
+        return null;
     }
 
     private async Task<bool> HasRequestHistoryAsync(int employeeId) =>

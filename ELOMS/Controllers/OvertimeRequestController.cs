@@ -7,6 +7,7 @@ using ELOMS.Data.Services.Ai;
 using ELOMS.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace ELOMS.Controllers;
@@ -27,7 +28,7 @@ public class OvertimeRequestController : Controller
         _ai = ai;
     }
 
-    public async Task<IActionResult> Index(RequestStatus? status, int page = 1)
+    public async Task<IActionResult> Index(RequestStatus? status, string? search, int? departmentId, int page = 1)
     {
         var query = _db.OvertimeRequests.Include(r => r.Employee).AsQueryable();
         if (!User.IsAdmin())
@@ -39,6 +40,21 @@ public class OvertimeRequestController : Controller
         {
             query = query.Where(r => r.Status == status);
         }
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var s = search.Trim();
+            query = query.Where(r => r.Reason.Contains(s) || r.Employee!.FirstName.Contains(s) || r.Employee.LastName.Contains(s));
+        }
+        if (User.IsAdmin())
+        {
+            // Only the Admin lists every employee's requests, so only the Admin filters by department.
+            if (departmentId.HasValue)
+            {
+                query = query.Where(r => r.Employee!.DepartmentId == departmentId);
+            }
+            ViewData["Departments"] = new SelectList(await _db.Departments.OrderBy(d => d.Name).ToListAsync(), "Id", "Name", departmentId);
+        }
+        ViewData["Search"] = search;
         ViewData["Status"] = status;
         return View("OvertimeRequestListView", await PagedResult<OvertimeRequest>.CreateAsync(query.OrderByDescending(r => r.CreatedAt), page));
     }

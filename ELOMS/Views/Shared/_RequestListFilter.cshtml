@@ -1,0 +1,39 @@
+@model string
+@*
+    Filter bar of the Leave, Overtime and Undertime lists. Model = the data-test prefix ("leave", "overtime", "undertime").
+    Everyone can filter by status and search the reason; the Admin (who sees all employees) can also
+    search by employee name and filter by department.
+*@
+@{
+    var status = ViewData["Status"] as RequestStatus?;
+    var departments = ViewData["Departments"] as SelectList;
+}
+<form method="get" class="card p-3 mb-3">
+    <div class="row g-2">
+        <div class="col-md-3">
+            <select name="status" class="form-select" data-test="@Model-filter-status" onchange="this.form.submit()">
+                <option value="">All statuses</option>
+                @foreach (var s in Enum.GetValues<RequestStatus>())
+                {
+                    <option value="@s" selected="@(status == s)">@s</option>
+                }
+            </select>
+        </div>
+        @if (departments != null)
+        {
+            <div class="col-md-3">
+                <select name="departmentId" asp-items="departments" class="form-select" data-test="@Model-filter-department" onchange="this.form.submit()">
+                    <option value="">All departments</option>
+                </select>
+            </div>
+        }
+        <div class="col-md">
+            <input name="search" value="@ViewData["Search"]" class="form-control" data-test="@Model-search"
+                   placeholder="@(User.IsAdmin() ? "Search employee or reason" : "Search reason")" />
+        </div>
+        <div class="col-md-auto d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary" data-test="@Model-search-submit"><i class="bi bi-search"></i> Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+</form>

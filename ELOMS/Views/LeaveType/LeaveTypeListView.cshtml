@@ -8,7 +8,7 @@
 </div>
 <div class="card">
     <table class="table table-hover mb-0" data-test="leavetypes-table">
-        <thead class="table-light"><tr><th>Name</th><th class="text-end">Default days / year</th><th>Paid</th><th>Requires attachment</th><th class="text-end">Actions</th></tr></thead>
+        <thead class="table-light"><tr><th>Name</th><th class="text-end">Default days / year</th><th>Paid</th><th>Needs document</th><th class="text-end">Actions</th></tr></thead>
         <tbody>
             @foreach (var t in Model)
             {
@@ -26,4 +26,5 @@
         </tbody>
     </table>
 </div>
-<p class="text-muted small mt-2">Default days are given to each employee as their yearly allocation. Edit a single employee's allocation from their profile.</p>
+<p class="text-muted small mt-2">Default days are given to each employee as their yearly allocation. Edit a single employee's allocation from their profile.
+    "Needs document" shows a reminder on the leave form to hand in a supporting document. Only the leave type named "Sick" may be filed more than 30 days late, so keep that name.</p>

@@ -1,8 +1,12 @@
 @{
     ViewData["Title"] = "Leave and overtime, sorted";
     ViewData["MainClass"] = "landing";
-    // Sample week for the hero illustration: the leave runs Thu to Tue, and only Mon–Fri count.
-    var days = new[] { ("Thu", "11", true), ("Fri", "12", true), ("Sat", "13", false), ("Sun", "14", false), ("Mon", "15", true), ("Tue", "16", true) };
+    // Sample week for the hero illustration: the leave runs from the next Thursday to Tuesday,
+    // and only Monday to Friday count (4 working days), the same rule as LeaveDayCalculator.
+    var firstDay = DateTime.Today.AddDays(((int)DayOfWeek.Thursday - (int)DateTime.Today.DayOfWeek + 7) % 7);
+    var days = Enumerable.Range(0, 6).Select(i => firstDay.AddDays(i))
+        .Select(d => (d.ToString("ddd"), d.Day.ToString(), d.DayOfWeek != DayOfWeek.Saturday && d.DayOfWeek != DayOfWeek.Sunday))
+        .ToArray();
 }
 
 <section class="land-hero" data-test="landing-hero">
@@ -37,7 +41,7 @@
                 }
             </div>
             <div class="slip-sum">
-                <span>Dec 11 – Dec 16</span>
+                <span>@firstDay.ToString("MMM d") – @firstDay.AddDays(5).ToString("MMM d")</span>
                 <strong>4 working days</strong>
             </div>
             <div class="slip-perf"></div>

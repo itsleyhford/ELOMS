@@ -13,6 +13,13 @@
         @* Filled by leave-balance.js through GET /LeaveRequest/Balance (AJAX). *@
         <div class="form-control bg-light" data-balance-url="@Url.Action("Balance")" data-test="leave-balance">Select a leave type</div>
     </div>
+    @* Shown by leave-balance.js when the selected leave type needs a supporting document. *@
+    <div class="col-12 d-none" data-test="leave-attachment-note">
+        <div class="alert alert-info py-2 mb-0 small">
+            <i class="bi bi-paperclip"></i> This leave type needs a supporting document (for example a medical certificate).
+            Hand it to HR or your manager; ELOMS records the request, not the file.
+        </div>
+    </div>
     <div class="col-md-4">
         <label asp-for="StartDate" class="form-label required"></label>
         <input asp-for="StartDate" type="date" class="form-control" data-test="leave-start" />

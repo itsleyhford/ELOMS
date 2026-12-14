@@ -22,8 +22,16 @@
                 }
             </select>
         </div>
-        <div class="col-md-6"><input name="search" value="@ViewData["Search"]" class="form-control" placeholder="Search employee or reason" data-test="approvals-search" /></div>
-        <div class="col-md-3 d-flex gap-2">
+        @if (ViewData["Departments"] is SelectList departments)
+        {
+            <div class="col-md-3">
+                <select name="departmentId" asp-items="departments" class="form-select" data-test="approvals-filter-department">
+                    <option value="">All departments</option>
+                </select>
+            </div>
+        }
+        <div class="col-md"><input name="search" value="@ViewData["Search"]" class="form-control" placeholder="Search employee or reason" data-test="approvals-search" /></div>
+        <div class="col-md-auto d-flex gap-2">
             <button type="submit" class="btn btn-outline-primary flex-fill" data-test="approvals-search-submit"><i class="bi bi-search"></i> Filter</button>
             <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
         </div>

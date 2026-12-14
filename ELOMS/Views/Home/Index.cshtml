@@ -48,7 +48,7 @@
     @if (User.IsAdmin())
     {
         <div class="stat"><div class="stat-label">Active employees</div><div class="stat-value" data-test="stat-employees">@Model.ActiveEmployeesCount</div><div class="stat-hint">Across all departments</div></div>
-        <div class="stat"><div class="stat-label">Departments</div><div class="stat-value" data-test="stat-departments">@Model.DepartmentsCount</div><div class="stat-hint">With employees assigned</div></div>
+        <div class="stat"><div class="stat-label">Departments</div><div class="stat-value" data-test="stat-departments">@Model.DepartmentsCount</div><div class="stat-hint">In the organization</div></div>
         <a asp-controller="Employee" asp-action="Index" asp-route-status="inactive" class="stat">
             <div class="stat-label">Accounts awaiting activation</div>
             <div class="stat-value" data-test="stat-pending-registrations">@Model.PendingRegistrationsCount</div>
@@ -91,7 +91,7 @@
         <div class="card h-100">
             <div class="card-header fw-semibold d-flex justify-content-between">
                 <span><i class="bi bi-activity"></i> Recent requests</span>
-                <a asp-controller="RequestHistory" asp-action="Index" class="small">View history</a>
+                <a asp-controller="RequestHistory" asp-action="Index" class="small" data-test="recent-view-history">View history</a>
             </div>
             <div class="card-body p-0">
                 @if (!Model.RecentActivity.Any())
@@ -106,7 +106,8 @@
                             {
                                 <tr>
                                     <td>
-                                        <div>@r.Summary</div>
+                                        @* Each row opens the request's timeline (works for pending requests too). *@
+                                        <a asp-controller="RequestHistory" asp-action="Details" asp-route-kind="@r.Kind" asp-route-id="@r.Id" class="link-body-emphasis text-decoration-none" data-test="recent-link">@r.Summary</a>
                                         @if (User.IsAdmin())
                                         {
                                             <small class="text-muted">@r.EmployeeName · @r.DepartmentName</small>

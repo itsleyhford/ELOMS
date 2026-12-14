@@ -8,13 +8,13 @@
 <div class="page-header">
     <div>
         <h1>Request History</h1>
-        <p class="text-muted mb-0">@scope · processed requests (approved, rejected or cancelled)</p>
+        <p class="text-muted mb-0">@scope · approved, rejected and cancelled requests. Choose <em>Pending</em> in the status filter to track requests that are still waiting.</p>
     </div>
 </div>
 
 <form method="get" class="card p-3 mb-3">
     <div class="row g-2">
-        <div class="col-md-3">
+        <div class="col-md-2">
             <select name="kind" class="form-select" data-test="history-filter-kind">
                 <option value="">All request types</option>
                 @foreach (var k in Enum.GetValues<RequestKind>())
@@ -23,7 +23,7 @@
                 }
             </select>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <select name="status" class="form-select" data-test="history-filter-status">
                 <option value="">All processed</option>
                 @foreach (var s in Enum.GetValues<RequestStatus>())
@@ -32,8 +32,16 @@
                 }
             </select>
         </div>
-        <div class="col-md-4"><input name="search" value="@ViewData["Search"]" class="form-control" placeholder="Search employee or reason" data-test="history-search" /></div>
-        <div class="col-md-2 d-flex gap-2">
+        @if (ViewData["Departments"] is SelectList departments)
+        {
+            <div class="col-md-3">
+                <select name="departmentId" asp-items="departments" class="form-select" data-test="history-filter-department">
+                    <option value="">All departments</option>
+                </select>
+            </div>
+        }
+        <div class="col-md"><input name="search" value="@ViewData["Search"]" class="form-control" placeholder="Search employee or reason" data-test="history-search" /></div>
+        <div class="col-md-auto d-flex gap-2">
             <button type="submit" class="btn btn-outline-primary flex-fill" data-test="history-search-submit"><i class="bi bi-search"></i></button>
             <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
         </div>
@@ -49,7 +57,7 @@
             <tbody>
                 @if (!Model.Items.Any())
                 {
-                    <tr><td colspan="8" class="text-center text-muted py-4" data-test="empty-row">No processed requests found.</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted py-4" data-test="empty-row">No requests match these filters.</td></tr>
                 }
                 @foreach (var r in Model.Items)
                 {
