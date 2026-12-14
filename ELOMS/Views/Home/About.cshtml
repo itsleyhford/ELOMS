@@ -1,6 +1,5 @@
 @{
     ViewData["Title"] = "About";
-    var team = ProjectTeam.Members;
 }
 <section class="about-intro">
     <div>
@@ -22,16 +21,47 @@
     </div>
 </section>
 
-<h2 class="h4 mb-3">The team</h2>
-<div class="row g-3" data-test="team-list">
-    @foreach (var m in team)
-    {
-        <div class="col-sm-6 col-lg-3">
-            <div class="card p-4 h-100" data-test="team-member">
-                <div class="team-avatar mb-3">@m.Name[0]</div>
-                <div class="fw-bold" data-test="team-member-name">@m.Name</div>
-                <small class="text-muted">@m.Role</small>
-            </div>
+@* Three sloth "scenes" that show how a request moves through ELOMS. Each sloth is pettable (wwwroot/js/mascot.js). *@
+<section class="about-scenes" aria-labelledby="scenes-title" data-test="about-scenes">
+    <h2 id="scenes-title" class="h4 mb-1">How a request moves through ELOMS</h2>
+    <p class="text-muted mb-4">One request, three sloths, no paper.</p>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <figure class="scene-card" data-test="about-scene">
+                <img src="~/img/mascot/sloth-employee.svg" class="mascot scene-mascot" alt="Employee sloth holding an approved leave calendar" />
+                <div class="scene-ui">
+                    <div class="d-flex justify-content-between small"><span><i class="bi bi-sun"></i> Vacation leave</span><strong>3 working days</strong></div>
+                    <div class="meter"><span style="width:20%"></span></div>
+                    <div class="d-flex justify-content-between small text-muted mt-1"><span>Balance</span><span>12 of 15 days left</span></div>
+                </div>
+                <figcaption><span class="scene-step">1</span><strong>The employee files it</strong><small>ELOMS counts the working days, checks the balance and blocks overlapping leave.</small></figcaption>
+            </figure>
         </div>
-    }
-</div>
+        <div class="col-md-4">
+            <figure class="scene-card" data-test="about-scene">
+                <img src="~/img/mascot/sloth-manager.svg" class="mascot scene-mascot" alt="Manager sloth stamping an approval" />
+                <div class="scene-ui">
+                    <div class="d-flex justify-content-between align-items-center small"><span>Overtime · 2.0 h</span><partial name="_StatusBadge" model="RequestStatus.Pending" /></div>
+                    <div class="d-flex gap-1 mt-2">
+                        <span class="btn btn-sm btn-success disabled flex-fill" aria-hidden="true"><i class="bi bi-check-lg"></i> Approve</span>
+                        <span class="btn btn-sm btn-outline-danger disabled flex-fill" aria-hidden="true"><i class="bi bi-x-lg"></i> Reject</span>
+                    </div>
+                </div>
+                <figcaption><span class="scene-step">2</span><strong>The manager decides</strong><small>Requests from their department wait in one queue. Approve or reject without reloading the page.</small></figcaption>
+            </figure>
+        </div>
+        <div class="col-md-4">
+            <figure class="scene-card" data-test="about-scene">
+                <img src="~/img/mascot/sloth-admin.svg" class="mascot scene-mascot" alt="HR sloth reviewing the team chart" />
+                <div class="scene-ui">
+                    <ul class="scene-timeline">
+                        <li><span>Submitted</span><small>Mon 9:02 AM</small></li>
+                        <li><span>Approved</span><small>Mon 2:15 PM</small></li>
+                        <li><span>Balance updated</span><small>same step</small></li>
+                    </ul>
+                </div>
+                <figcaption><span class="scene-step">3</span><strong>HR keeps the record</strong><small>Every submission, decision and cancellation is logged in the request history.</small></figcaption>
+            </figure>
+        </div>
+    </div>
+</section>

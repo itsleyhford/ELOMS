@@ -629,18 +629,25 @@ a.stat:hover .stat-hint .bi { transform: translateX(3px); }
 .feature-list strong { color: var(--forest-950); }
 .feature-list small { color: var(--ink-soft); grid-column: 2; }
 
-.team-avatar {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.25rem;
-    font-weight: 800;
-    background: var(--sage-100);
-    color: var(--forest-800);
-}
+/* About: three sloth "scenes" showing how a request moves through ELOMS. */
+.about-scenes { margin-top: .5rem; }
+.scene-card { margin: 0; height: 100%; display: flex; flex-direction: column; gap: 1rem; padding: 1.5rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-sm); }
+.scene-mascot { width: 120px; align-self: center;
+    background: radial-gradient(circle at 50% 55%, var(--sage-200) 0 62%, transparent 63%); border-radius: 50%; }
+.contact-mascot { width: 170px; }
+.scene-ui { background: var(--paper); border: 1px dashed var(--line); border-radius: 12px; padding: .75rem .9rem; }
+.scene-ui .btn.disabled { opacity: 1; pointer-events: none; }
+.scene-timeline { list-style: none; margin: 0; padding: 0 0 0 1rem; border-left: 2px solid var(--sage-200); font-size: .85rem; }
+.scene-timeline li { position: relative; display: flex; justify-content: space-between; padding: .15rem 0; }
+.scene-timeline li::before { content: ""; position: absolute; left: calc(-1rem - 6px); top: .5rem; width: 10px; height: 10px;
+    border-radius: 50%; background: var(--surface); border: 2px solid var(--forest-700); }
+.scene-timeline small { color: var(--ink-soft); }
+.scene-card figcaption { display: grid; grid-template-columns: 2rem 1fr; gap: .2rem .6rem; margin-top: auto; }
+.scene-card figcaption strong { color: var(--forest-950); }
+.scene-card figcaption small { grid-column: 2; color: var(--ink-soft); }
+.scene-step { grid-row: span 2; width: 2rem; height: 2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--forest-700); color: #fff; font-weight: 800; font-size: .9rem; }
 
 .contact-list { list-style: none; padding: 0; margin: 0; }
 .contact-list li { display: flex; gap: .85rem; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--line); }
