@@ -1,0 +1,27 @@
+ELOMS - Employee Leave and Overtime Management System
+Team Pawerranger: Arenas, Denmark T. / Lawas, Lifford E. / Navarro, Russle Jude S. / Plaza, Anthony John
+
+HOW TO RUN (full details in README.md)
+
+Requirements: .NET 10 SDK (or Visual Studio 2022/2026), MySQL 8 and MySQL Workbench.
+
+1. Database
+   In MySQL Workbench, open and run, in this order:
+     database/01_create_database.sql   (creates eloms_db and its tables)
+     database/02_seed_data.sql         (demo departments, employees, accounts and requests)
+
+2. Connection string
+   appsettings.json assumes MySQL user "root" with an empty password.
+   If your root user has a password, set it with User Secrets (from the ELOMS folder):
+     dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=eloms_db;User=root;Password=YOUR_PASSWORD;"
+   In Visual Studio: right-click the ELOMS project > Manage User Secrets.
+
+3. Run
+   Visual Studio: open ELOMS.sln, set ELOMS as the startup project, press F5.
+   Command line:  dotnet run --project ELOMS --launch-profile https
+   Then open https://localhost:7001
+
+4. Demo logins (password for all: Demo@1234)
+   admin          Admin / HR
+   manager.it     Manager (IT department)
+   employee.juan  Employee (IT department)

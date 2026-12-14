@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Pomelo 9.0.0 only supports EF Core 9.0.x: keep every EF Core package on 9.0.x (see CLAUDE.md §2). -->
+    <!-- Pomelo 9.0.0 only supports EF Core 9.0.x: keep every EF Core package on 9.0.x. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.11">

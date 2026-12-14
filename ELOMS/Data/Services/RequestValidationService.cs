@@ -4,7 +4,7 @@ using ELOMS.Models.Enums;
 namespace ELOMS.Data.Services;
 
 /// <summary>
-/// Business rules for leave, overtime and undertime requests (CLAUDE.md §5).
+/// Business rules for leave, overtime and undertime requests.
 /// Every method is pure (no database), so each rule can be unit tested.
 /// Methods return an error message, or null when the input is valid.
 /// </summary>

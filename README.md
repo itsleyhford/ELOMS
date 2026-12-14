@@ -127,7 +127,7 @@ ELOMS/               the MVC project, same layout as the class sample:
 
 - `dotnet build` shows warning **NU1902** for MySqlConnector 2.4.0, which Pomelo 9.0.0 brings in.
   Fixing it means adding a direct reference to a newer MySqlConnector, a new package that needs the
-  team's approval first (CLAUDE.md §9).
+  team's approval first.
 - The team names and roles on About and Contact come from `ELOMS/Models/ViewModels/ProjectTeam.cs`.
   The Contact page email and phone are placeholders: edit `ELOMS/Views/Home/Contact.cshtml`.
 - A leave that crosses New Year (for example Dec 30 to Jan 2) is charged to the balance of the

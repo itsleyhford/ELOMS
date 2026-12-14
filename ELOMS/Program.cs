@@ -39,7 +39,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 builder.Services.AddAuthorization();
 
-// Business services (CLAUDE.md §3 Services/).
+// Business services (Data/Services/).
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddSingleton<LeaveDayCalculator>();
 builder.Services.AddSingleton<RequestValidationService>();
