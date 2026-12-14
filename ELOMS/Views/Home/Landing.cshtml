@@ -16,11 +16,12 @@
         <p class="land-note"><i class="bi bi-info-circle"></i> New accounts are activated by HR before the first sign-in.</p>
     </div>
 
-    @* The "leave slip": a drawn version of the old paper form, now approved online. *@
-    <div class="slip-stage" aria-hidden="true">
+    @* The "leave slip": a drawn version of the old paper form, now approved online.
+       The slips are decoration (aria-hidden); the sloth stays reachable because it can be petted. *@
+    <div class="slip-stage">
         <img src="~/img/mascot/sloth-landing.svg" class="mascot mascot-landing" alt="" data-test="mascot-landing" />
-        <div class="slip slip-back"></div>
-        <div class="slip">
+        <div class="slip slip-back" aria-hidden="true"></div>
+        <div class="slip" aria-hidden="true">
             <div class="slip-head">
                 <span class="slip-kind"><i class="bi bi-sun"></i> Vacation leave</span>
                 <span class="slip-no">LR-0042</span>
