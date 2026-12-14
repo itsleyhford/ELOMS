@@ -19,6 +19,13 @@ public static class TestConfig
     /// <summary>Password of every demo account in database/02_seed_data.sql.</summary>
     public const string DemoPassword = "Demo@1234";
 
+    // The demo accounts from database/02_seed_data.sql.
+    public const string AdminUser = "admin";
+    public const string ManagerUser = "manager.it";          // Ramon Dela Cruz, IT manager
+    public const string EmployeeUser = "employee.juan";      // Juan Dela Pena, IT employee
+    public const string ManagerFullName = "Ramon Dela Cruz";
+    public const string EmployeeFullName = "Juan Dela Pena";
+
     private static string Read(string name, string fallback)
     {
         var value = Environment.GetEnvironmentVariable(name);

@@ -14,7 +14,7 @@
     <Parameter name="SLOWMO" value="300" />
   </TestRunParameters>
   <NUnit>
-    <!-- One test at a time: each test opens its own browser window. -->
+    <!-- One test class at a time: each class opens its own browser window and runs its tests in [Order]. -->
     <NumberOfTestWorkers>1</NumberOfTestWorkers>
   </NUnit>
 </RunSettings>
