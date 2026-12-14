@@ -1,3 +1,4 @@
+using ELOMS.Data;
 using ELOMS.Controllers.Extensions;
 using ELOMS.Models.Enums;
 using ELOMS.Data.Services;
@@ -5,6 +6,8 @@ using ELOMS.Data.Services.Ai;
 using ELOMS.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace ELOMS.Controllers;
 
@@ -15,18 +18,20 @@ namespace ELOMS.Controllers;
 [Authorize(Roles = "Admin,Manager")]
 public class ApprovalController : Controller
 {
+    private readonly ApplicationDbContext _db;
     private readonly ApprovalService _approvals;
     private readonly RequestQueryService _requests;
     private readonly IAiAssistant _ai;
 
-    public ApprovalController(ApprovalService approvals, RequestQueryService requests, IAiAssistant ai)
+    public ApprovalController(ApplicationDbContext db, ApprovalService approvals, RequestQueryService requests, IAiAssistant ai)
     {
+        _db = db;
         _approvals = approvals;
         _requests = requests;
         _ai = ai;
     }
 
-    public async Task<IActionResult> Index(RequestKind? kind, string? search, int page = 1)
+    public async Task<IActionResult> Index(RequestKind? kind, string? search, int? departmentId, int page = 1)
     {
         var employeeId = User.GetEmployeeId();
         var filter = new RequestFilter
@@ -36,7 +41,13 @@ public class ApprovalController : Controller
             Search = search,
             ExcludeEmployeeId = employeeId // rule 8: own requests never appear in your queue
         };
-        if (!User.IsAdmin())
+        if (User.IsAdmin())
+        {
+            // The Admin sees every department and may narrow the queue to one of them.
+            filter.DepartmentId = departmentId;
+            ViewData["Departments"] = new SelectList(await _db.Departments.OrderBy(d => d.Name).ToListAsync(), "Id", "Name", departmentId);
+        }
+        else
         {
             // A manager only sees employees of their own department (-1 = no department = nothing).
             filter.DepartmentId = await _approvals.GetDepartmentIdAsync(employeeId) ?? -1;

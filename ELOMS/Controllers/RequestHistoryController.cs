@@ -5,6 +5,7 @@ using ELOMS.Data.Services;
 using ELOMS.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace ELOMS.Controllers;
@@ -28,7 +29,7 @@ public class RequestHistoryController : Controller
         _approvals = approvals;
     }
 
-    public async Task<IActionResult> Index(RequestKind? kind, RequestStatus? status, string? search, int page = 1)
+    public async Task<IActionResult> Index(RequestKind? kind, RequestStatus? status, string? search, int? departmentId, int page = 1)
     {
         var filter = new RequestFilter
         {
@@ -39,6 +40,12 @@ public class RequestHistoryController : Controller
                 : new() { RequestStatus.Approved, RequestStatus.Rejected, RequestStatus.Cancelled }
         };
         await ApplyScopeAsync(filter);
+        if (User.IsAdmin())
+        {
+            // Only the Admin sees every department, so only the Admin gets the department filter.
+            filter.DepartmentId = departmentId;
+            ViewData["Departments"] = new SelectList(await _db.Departments.OrderBy(d => d.Name).ToListAsync(), "Id", "Name", departmentId);
+        }
 
         ViewData["Kind"] = kind;
         ViewData["Status"] = status;

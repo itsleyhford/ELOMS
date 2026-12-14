@@ -39,7 +39,11 @@
             const [sh, sm] = s.value.split(':').map(Number);
             const [eh, em] = e.value.split(':').map(Number);
             const hours = ((eh * 60 + em) - (sh * 60 + sm)) / 60;
-            out.textContent = hours > 0 ? hours.toFixed(1) + ' hour(s)' : 'End must be after start';
+            // Same limits as RequestValidationService: 0.5 to 8 hours in 30-minute steps.
+            if (hours <= 0) out.textContent = 'End must be after start';
+            else if (hours < 0.5 || hours > 8) out.textContent = hours.toFixed(1) + ' hour(s): must be 0.5 to 8';
+            else if ((hours * 2) % 1 !== 0) out.textContent = hours.toFixed(2) + ' hour(s): use 30-minute steps';
+            else out.textContent = hours.toFixed(1) + ' hour(s)';
         }
         s.addEventListener('change', update); e.addEventListener('change', update); update();
     })();

@@ -1,7 +1,6 @@
 @model PagedResult<LeaveRequest>
 @{
     ViewData["Title"] = "Leave Requests";
-    var status = ViewData["Status"] as RequestStatus?;
     var balances = ViewData["Balances"] as List<LeaveBalance>;
 }
 <div class="page-header">
@@ -27,19 +26,7 @@
     </div>
 }
 
-<form method="get" class="card p-3 mb-3">
-    <div class="row g-2 align-items-center">
-        <div class="col-md-4">
-            <select name="status" class="form-select" data-test="leave-filter-status" onchange="this.form.submit()">
-                <option value="">All statuses</option>
-                @foreach (var s in Enum.GetValues<RequestStatus>())
-                {
-                    <option value="@s" selected="@(status == s)">@s</option>
-                }
-            </select>
-        </div>
-    </div>
-</form>
+<partial name="_RequestListFilter" model="@("leave")" />
 
 <div class="card">
     <div class="table-responsive">

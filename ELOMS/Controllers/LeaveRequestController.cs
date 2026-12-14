@@ -34,7 +34,7 @@ public class LeaveRequestController : Controller
     }
 
     /// <summary>Employees and managers see their own leave requests; the Admin sees everyone's.</summary>
-    public async Task<IActionResult> Index(RequestStatus? status, int page = 1)
+    public async Task<IActionResult> Index(RequestStatus? status, string? search, int? departmentId, int page = 1)
     {
         var employeeId = User.GetEmployeeId();
         var query = _db.LeaveRequests.Include(r => r.LeaveType).Include(r => r.Employee).AsQueryable();
@@ -46,6 +46,21 @@ public class LeaveRequestController : Controller
         {
             query = query.Where(r => r.Status == status);
         }
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var s = search.Trim();
+            query = query.Where(r => r.Reason.Contains(s) || r.Employee!.FirstName.Contains(s) || r.Employee.LastName.Contains(s) || r.LeaveType!.Name.Contains(s));
+        }
+        if (User.IsAdmin())
+        {
+            // Only the Admin lists every employee's requests, so only the Admin filters by department.
+            if (departmentId.HasValue)
+            {
+                query = query.Where(r => r.Employee!.DepartmentId == departmentId);
+            }
+            ViewData["Departments"] = new SelectList(await _db.Departments.OrderBy(d => d.Name).ToListAsync(), "Id", "Name", departmentId);
+        }
+        ViewData["Search"] = search;
 
         ViewData["Status"] = status;
         if (employeeId.HasValue)
@@ -219,7 +234,8 @@ public class LeaveRequestController : Controller
             year = balance.Year,
             allocated = balance.AllocatedDays,
             used = balance.UsedDays,
-            remaining = _balances.GetRemaining(balance)
+            remaining = _balances.GetRemaining(balance),
+            requiresAttachment = balance.LeaveType?.RequiresAttachment ?? false
         });
     }
 

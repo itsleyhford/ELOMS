@@ -7,9 +7,11 @@
     const endInput = document.querySelector('[data-test="leave-end"]');
     const balanceBox = document.querySelector('[data-test="leave-balance"]');
     const daysBox = document.querySelector('[data-test="leave-days"]');
+    const attachmentNote = document.querySelector('[data-test="leave-attachment-note"]');
     if (!typeSelect || !balanceBox) return;
 
     async function loadBalance() {
+        if (attachmentNote) attachmentNote.classList.add('d-none');
         if (!typeSelect.value) {
             balanceBox.textContent = 'Select a leave type';
             return;
@@ -25,6 +27,8 @@
                 balanceBox.innerHTML = '<strong data-test="leave-balance-remaining">' + data.remaining + '</strong> of ' +
                     data.allocated + ' day(s) left (' + data.year + ')';
                 balanceBox.dataset.remaining = data.remaining;
+                // Leave types marked "Requires Attachment" show a reminder to hand in the document.
+                if (attachmentNote && data.requiresAttachment) attachmentNote.classList.remove('d-none');
             } else {
                 balanceBox.textContent = data.message;
             }

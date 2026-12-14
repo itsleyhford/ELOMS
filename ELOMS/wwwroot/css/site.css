@@ -967,3 +967,7 @@ a.stat:hover .stat-hint .bi { transform: translateX(3px); }
     .mascot-hero { width: 72px; }
     .mascot-landing { width: 110px; top: -6.4rem; }
 }
+
+/* An error summary with no errors yet (fresh form) must not show as an empty red box.
+   jQuery validation switches the class to validation-summary-errors when there is something to show. */
+.validation-summary-valid { display: none; }

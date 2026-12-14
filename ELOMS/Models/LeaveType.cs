@@ -16,7 +16,7 @@ public class LeaveType
     [Display(Name = "Paid")]
     public bool IsPaid { get; set; } = true;
 
-    [Display(Name = "Requires Attachment")]
+    [Display(Name = "Requires a supporting document (handed to HR)")]
     public bool RequiresAttachment { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
