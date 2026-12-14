@@ -64,8 +64,12 @@
                                 </li>
                             }
                         }
-                        <li class="nav-item"><a class="nav-link @ActivePage("Home", "About")" asp-controller="Home" asp-action="About" data-test="nav-about">About</a></li>
-                        <li class="nav-item"><a class="nav-link @ActivePage("Home", "Contact")" asp-controller="Home" asp-action="Contact" data-test="nav-contact">Contact</a></li>
+                        else
+                        {
+                            @* About and Contact are public info, so they only show for visitors (landing page), not on the signed-in dashboards. *@
+                            <li class="nav-item"><a class="nav-link @ActivePage("Home", "About")" asp-controller="Home" asp-action="About" data-test="nav-about">About</a></li>
+                            <li class="nav-item"><a class="nav-link @ActivePage("Home", "Contact")" asp-controller="Home" asp-action="Contact" data-test="nav-contact">Contact</a></li>
+                        }
                     </ul>
                     <ul class="navbar-nav align-items-lg-center gap-2">
                         @if (User.Identity?.IsAuthenticated == true)
