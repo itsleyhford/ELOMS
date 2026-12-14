@@ -36,7 +36,7 @@ public class UndertimeRequestTests : BaseTest
         });
     }
 
-    [Test, Order(2), Category("regression")]
+    [Order(2), Category("regression")]
     [TestCaseSource(typeof(TestData), nameof(TestData.InvalidUndertimeRequests))]
     public async Task InvalidInput_ShowsFieldError(string timeOut, string reason, string errorField, string expectedMessage)
     {

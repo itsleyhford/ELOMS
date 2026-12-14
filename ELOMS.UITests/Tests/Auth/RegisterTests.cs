@@ -26,7 +26,7 @@ public class RegisterTests : BaseTest
     }
 
     // [TestCaseSource] runs this test once for every row in TestData.InvalidRegistrations.
-    [Test, Order(1), Category("regression")]
+    [Order(1), Category("regression")]
     [TestCaseSource(typeof(TestData), nameof(TestData.InvalidRegistrations))]
     public async Task InvalidInput_ShowsFieldError(string fieldToChange, string value, string errorField, string expectedMessage)
     {

@@ -36,7 +36,7 @@ public class OvertimeRequestTests : BaseTest
         });
     }
 
-    [Test, Order(2), Category("regression")]
+    [Order(2), Category("regression")]
     [TestCaseSource(typeof(TestData), nameof(TestData.InvalidOvertimeRequests))]
     public async Task InvalidInput_ShowsFieldError(string start, string end, string reason, string errorField, string expectedMessage)
     {

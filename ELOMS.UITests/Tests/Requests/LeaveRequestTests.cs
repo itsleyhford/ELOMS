@@ -44,12 +44,14 @@ public class LeaveRequestTests : BaseTest
         });
     }
 
-    [Test, Order(2), Category("regression")]
+    [Order(2), Category("regression")]
     [TestCaseSource(typeof(TestData), nameof(TestData.InvalidLeaveRequests))]
-    public async Task InvalidInput_ShowsFieldError(string leaveType, DateTime start, DateTime end, string reason,
-        string errorField, string expectedMessage)
+    public async Task InvalidInput_ShowsFieldError(string leaveType, string countFrom, int startOffset, int endOffset,
+        string reason, string errorField, string expectedMessage)
     {
-        await _leave.FileLeaveAsync(leaveType, start, end, reason);
+        // The dates are counted from a random future Monday, or from today.
+        var baseDate = countFrom == "today" ? DateTime.Today : TestData.RandomFutureMonday();
+        await _leave.FileLeaveAsync(leaveType, baseDate.AddDays(startOffset), baseDate.AddDays(endOffset), reason);
 
         var error = _leave.ErrorFor(errorField);
         await error.Filter(new() { HasText = expectedMessage }).WaitForAsync();
