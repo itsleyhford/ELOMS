@@ -1,4 +1,3 @@
-using System.Text;
 using ELOMS.Data;
 using ELOMS.Models;
 using ELOMS.Models.Enums;
@@ -192,54 +191,5 @@ public class ApprovalService
             await transaction.RollbackAsync();
             throw;
         }
-    }
-
-    /// <summary>
-    /// Facts about a request that the AI summary uses: remaining balance, requests this month,
-    /// and teammates on leave at the same time. The AI only advises; the manager decides.
-    /// </summary>
-    public async Task<string> BuildSummaryContextAsync(IApprovableRequest request)
-    {
-        var emp = request.Employee!;
-        var sb = new StringBuilder();
-        sb.AppendLine($"Employee: {emp.FullName}, {emp.Position}");
-
-        var monthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-        var leaveCount = await _db.LeaveRequests.CountAsync(r => r.EmployeeId == emp.Id && r.CreatedAt >= monthStart);
-        var otCount = await _db.OvertimeRequests.CountAsync(r => r.EmployeeId == emp.Id && r.CreatedAt >= monthStart);
-        var utCount = await _db.UndertimeRequests.CountAsync(r => r.EmployeeId == emp.Id && r.CreatedAt >= monthStart);
-        sb.AppendLine($"Requests filed this month: {leaveCount} leave, {otCount} overtime, {utCount} undertime");
-
-        switch (request)
-        {
-            case LeaveRequest leave:
-                sb.AppendLine($"Request: {leave.LeaveType?.Name} leave from {leave.StartDate:MMM d, yyyy} to {leave.EndDate:MMM d, yyyy} ({leave.TotalDays:0.#} working days)");
-                sb.AppendLine($"Reason: {leave.Reason}");
-                var balance = await _balances.GetOrCreateBalanceAsync(leave.EmployeeId, leave.LeaveTypeId, leave.StartDate.Year);
-                if (balance != null)
-                {
-                    sb.AppendLine($"Remaining {leave.LeaveType?.Name} balance: {_balances.GetRemaining(balance):0.#} of {balance.AllocatedDays:0.#} days");
-                }
-                var overlaps = await _db.LeaveRequests.Include(r => r.Employee)
-                    .Where(r => r.EmployeeId != leave.EmployeeId
-                                && r.Employee!.DepartmentId == emp.DepartmentId
-                                && (r.Status == RequestStatus.Pending || r.Status == RequestStatus.Approved)
-                                && r.StartDate <= leave.EndDate && leave.StartDate <= r.EndDate)
-                    .Select(r => r.Employee!.FirstName + " " + r.Employee.LastName + " (" + r.Status + ")")
-                    .ToListAsync();
-                sb.AppendLine(overlaps.Count == 0
-                    ? "Teammates on leave in the same period: none"
-                    : $"Teammates on leave in the same period: {string.Join(", ", overlaps)}");
-                break;
-            case OvertimeRequest ot:
-                sb.AppendLine($"Request: overtime on {ot.OtDate:MMM d, yyyy} from {DateTime.Today.Add(ot.StartTime):h:mm tt} to {DateTime.Today.Add(ot.EndTime):h:mm tt} ({ot.Hours:0.0} hours)");
-                sb.AppendLine($"Reason: {ot.Reason}");
-                break;
-            case UndertimeRequest ut:
-                sb.AppendLine($"Request: undertime on {ut.UtDate:MMM d, yyyy}, leaving at {DateTime.Today.Add(ut.RequestedTimeOut):h:mm tt} ({ut.Hours:0.##} hours early)");
-                sb.AppendLine($"Reason: {ut.Reason}");
-                break;
-        }
-        return sb.ToString();
     }
 }

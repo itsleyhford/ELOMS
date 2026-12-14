@@ -3,7 +3,6 @@ using ELOMS.Controllers.Extensions;
 using ELOMS.Models;
 using ELOMS.Models.Enums;
 using ELOMS.Data.Services;
-using ELOMS.Data.Services.Ai;
 using ELOMS.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,14 +17,12 @@ public class OvertimeRequestController : Controller
     private readonly ApplicationDbContext _db;
     private readonly RequestValidationService _rules;
     private readonly ApprovalService _approvals;
-    private readonly IAiAssistant _ai;
 
-    public OvertimeRequestController(ApplicationDbContext db, RequestValidationService rules, ApprovalService approvals, IAiAssistant ai)
+    public OvertimeRequestController(ApplicationDbContext db, RequestValidationService rules, ApprovalService approvals)
     {
         _db = db;
         _rules = rules;
         _approvals = approvals;
-        _ai = ai;
     }
 
     public async Task<IActionResult> Index(RequestStatus? status, string? search, int? departmentId, int page = 1)
@@ -190,19 +187,6 @@ public class OvertimeRequestController : Controller
         await _db.SaveChangesAsync();
         TempData["Success"] = "Overtime request cancelled.";
         return RedirectToAction(nameof(Index));
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ImproveReason([FromBody] AiReasonViewModel input)
-    {
-        const string unavailable = "AI assistant is not available right now. You can still type the reason yourself.";
-        if (!_ai.IsEnabled || string.IsNullOrWhiteSpace(input.Notes))
-        {
-            return Json(new { success = false, message = unavailable });
-        }
-        var text = await _ai.ImproveReasonAsync(input.Notes, "overtime");
-        return text == null ? Json(new { success = false, message = unavailable }) : Json(new { success = true, text });
     }
 
     /// <summary>Business rule 5 (hours 0.5–8.0 in 0.5 steps). Errors are shown under End Time.</summary>

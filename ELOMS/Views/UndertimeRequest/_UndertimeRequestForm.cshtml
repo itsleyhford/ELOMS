@@ -19,7 +19,6 @@
         <label asp-for="Reason" class="form-label required"></label>
         <textarea asp-for="Reason" class="form-control" rows="3" data-test="undertime-reason"></textarea>
         <span asp-validation-for="Reason" class="text-danger small" data-test="error-Reason"></span>
-        <partial name="_AiReasonButton" model="@Url.Action("ImproveReason")" />
     </div>
 </div>
 <p class="text-muted small mt-3 mb-0">The regular shift ends at 5:00 PM. Undertime must be between 0.5 and 4 hours (time out from 1:00 PM to 4:30 PM).</p>

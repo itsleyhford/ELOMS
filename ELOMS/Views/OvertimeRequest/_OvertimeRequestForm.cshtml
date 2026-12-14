@@ -24,7 +24,6 @@
         <label asp-for="Reason" class="form-label required"></label>
         <textarea asp-for="Reason" class="form-control" rows="3" data-test="overtime-reason"></textarea>
         <span asp-validation-for="Reason" class="text-danger small" data-test="error-Reason"></span>
-        <partial name="_AiReasonButton" model="@Url.Action("ImproveReason")" />
     </div>
 </div>
 <p class="text-muted small mt-3 mb-0">Overtime must be between 0.5 and 8 hours, in 30-minute steps, and end on the same day.</p>

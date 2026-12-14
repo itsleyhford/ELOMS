@@ -1,4 +1,4 @@
-// Approvals page AJAX: Approve / Reject / AI summary without reloading the page.
+// Approvals page AJAX: Approve / Reject without reloading the page.
 // Each button posts JSON { kind, id, remarks } to ApprovalController with the anti-forgery
 // token in the "RequestVerificationToken" header, then updates the row and its status badge.
 (function () {
@@ -23,7 +23,6 @@
         const errorBox = row.querySelector('[data-test="approval-error"]');
         const resultBox = row.querySelector('[data-test="approval-result"]');
         const remarksInput = row.querySelector('[data-test="approval-remarks"]');
-        const aiBox = row.querySelector('[data-test="approval-ai-text"]');
 
         row.querySelectorAll('button[data-action]').forEach(function (button) {
             button.addEventListener('click', async function () {
@@ -41,11 +40,6 @@
                 button.disabled = true;
                 try {
                     const data = await post(urls[action], row, remarks);
-                    if (action === 'summary') {
-                        aiBox.classList.remove('d-none');
-                        aiBox.textContent = data.success ? data.summary : data.message;
-                        return;
-                    }
                     if (!data.success) {
                         errorBox.textContent = data.message;
                         return;
