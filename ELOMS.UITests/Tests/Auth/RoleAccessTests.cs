@@ -9,7 +9,7 @@ namespace ELOMS.UITests.Tests.Auth;
 [Category("Auth")]
 public class RoleAccessTests : BaseTest
 {
-    [Test, Order(1), Category("regression")]
+    [Order(1), Category("regression")]
     [TestCaseSource(typeof(TestData), nameof(TestData.PagesThatNeedLogin))]
     public async Task AnonymousVisitor_IsSentToLogin(string path)
     {
@@ -20,7 +20,7 @@ public class RoleAccessTests : BaseTest
         Assert.That(Page.Url, Does.Contain("/Account/Login"), $"{path} should need a login");
     }
 
-    [Test, Order(2), Category("regression")]
+    [Order(2), Category("regression")]
     [TestCaseSource(typeof(TestData), nameof(TestData.MenuLinksByRole))]
     public async Task MenuShowsOnlyAllowedLinks(string username, string linkDataTest, bool shouldBeVisible)
     {
@@ -33,7 +33,7 @@ public class RoleAccessTests : BaseTest
         Assert.That(count, Is.EqualTo(shouldBeVisible ? 1 : 0), $"{linkDataTest} for {username}");
     }
 
-    [Test, Order(3), Category("regression")]
+    [Order(3), Category("regression")]
     [TestCaseSource(typeof(TestData), nameof(TestData.ForbiddenPages))]
     public async Task ForbiddenPage_ShowsAccessDenied(string username, string path)
     {
