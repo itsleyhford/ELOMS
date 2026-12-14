@@ -1,7 +1,9 @@
 # Software Requirements Specification (Draft)
 ## Employee Leave and Overtime Management System (ELOMS)
 
-Version 0.1 · 2026-11-26 · BSIT Final Project, University of Cebu – Banilad
+Version 0.2 · 2026-12-14 · BSIT Final Project, University of Cebu – Banilad
+
+Authors (group Pawerranger): Denmark T. Arenas (Technical Writer, Frontend Developer), Lifford E. Lawas (Backend Developer, Frontend Developer), Russle Jude S. Navarro (Database Administrator, Backend Developer), Anthony John Plaza (Project Manager, QA)
 
 ---
 
@@ -55,6 +57,8 @@ CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation
 
 ### 2.4 Assumptions and dependencies
 - One work shift, Monday–Friday, ending at 5:00 PM. Public holidays are not excluded from leave days.
+- A leave that crosses New Year is charged to the balance of the year it starts in.
+- The late-filing exception (FR-15) applies to the leave type named "Sick"; renaming that type removes it.
 - Each employee has at most one login account.
 - The AI feature depends on an external AI API and an API key; the system works without it.
 
@@ -70,6 +74,9 @@ CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation
 | FR-03 | The system shall refuse inactive accounts or accounts of inactive employees. |
 | FR-04 | The system shall let a logged-in user log out. |
 | FR-05 | The system shall restrict pages by role and redirect unauthorized users to an Access Denied page. |
+| FR-37 | Visitors who are not signed in shall see a landing page that introduces the system and links to Login, Register, About and Contact. |
+| FR-38 | A visitor shall be able to register (name, work email, department, position, username, password). The account is saved as an inactive Employee; nobody can register as Manager or Admin. |
+| FR-39 | Signing in to a registered account that is not yet activated shall show "Your account is waiting for HR approval". Admin activates it by editing the employee and ticking Active; the dashboard lists accounts awaiting activation. |
 
 ### 3.2 Employee management
 | ID | Requirement |
@@ -77,7 +84,7 @@ CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation
 | FR-06 | Admin shall create, view, edit employees (number, name, email, contact, position, employment type, date hired, department, manager, active). |
 | FR-07 | Employee number and email shall be unique. |
 | FR-08 | Admin may create a login account (Employee or Manager) when creating an employee. |
-| FR-09 | Deleting an employee with request history shall deactivate the record instead; the confirmation page explains this. |
+| FR-09 | Deleting an employee with request history shall deactivate the record instead; the confirmation page explains this and the button reads "Deactivate". |
 | FR-10 | Admin shall create, view, edit and delete departments; a department with employees cannot be deleted. |
 | FR-11 | Lists shall support search, filters and pagination. |
 
@@ -92,6 +99,8 @@ CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation
 | FR-17 | A leave shall not exceed the remaining balance of that type and year. |
 | FR-18 | A leave shall not overlap another Pending/Approved leave of the same employee. |
 | FR-19 | Selecting a leave type shall show the remaining balance without reloading the page (AJAX). |
+| FR-40 | Selecting a leave type marked "requires attachment" shall show a reminder to submit the document to HR (the system does not store files). |
+| FR-41 | Leave, overtime and undertime lists shall have a status filter and a text search; the Admin, who sees every employee's requests, also gets a department filter. |
 
 ### 3.4 Overtime and undertime
 | ID | Requirement |
@@ -115,13 +124,14 @@ CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation
 | ID | Requirement |
 |---|---|
 | FR-30 | Every status change (Submitted, Edited, Approved, Rejected, Cancelled) shall be written to the request log. |
-| FR-31 | The history page shall list processed requests with approver and date, filtered by type, status and text, scoped by role. |
+| FR-31 | The history page shall list processed requests with approver and date, filtered by type, status and text, scoped by role. Choosing Pending in the status filter shows requests still waiting. |
 | FR-32 | Each request shall have a timeline of its log rows. |
 
 ### 3.7 Information pages
 | ID | Requirement |
 |---|---|
-| FR-33 | The system shall have About and Contact pages showing application details and the authors. |
+| FR-33 | The system shall have About and Contact pages showing application details, the authors (team names and roles) and contact information. They are linked from the signed-out pages. |
+| FR-42 | The sloth mascot shown on the pages shall react with a short message when tapped or clicked. |
 
 ### 3.8 AI Request Assistant (bonus)
 | ID | Requirement |
@@ -152,6 +162,7 @@ CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation
 
 | ID | Use case | Actor | Main flow | Alternate flows |
 |---|---|---|---|---|
+| UC-00 | Register | Visitor | Landing → Create account → fill in details → Register → saved as inactive | Duplicate username/email → error; login before activation → "waiting for HR approval" |
 | UC-01 | Log in | All | Enter username/password → dashboard | Wrong password / inactive → error |
 | UC-02 | Manage employees | Admin | List → New/Edit → Save → toast | Duplicate number/email → error; delete with history → deactivate |
 | UC-03 | Manage departments | Admin | List → New/Edit/Delete | Department with employees → delete blocked |
@@ -161,6 +172,7 @@ CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation
 | UC-07 | Edit / cancel request | Owner | Open pending request → Edit or Cancel → confirm | Not pending → refused |
 | UC-08 | Approve / reject | Manager, Admin | Approvals → (remarks) → Approve/Reject → badge updates | No remarks on reject → error; own request not listed |
 | UC-09 | View history | All | History → filter → timeline | — |
+| UC-11 | Activate registered account | Admin | Dashboard card or Employees (Inactive) → Edit → tick Active → Save | — |
 | UC-10 | Get AI help | Employee, Manager | Click AI button → text/summary appears | No key/failure → friendly message |
 
 ---
@@ -248,10 +260,11 @@ All tables also have `created_at` and `updated_at` (DATETIME) except `request_lo
 
 | Page | URL | Roles |
 |---|---|---|
-| Login | /Account/Login | Anonymous |
+| Landing | / (signed out) | Anonymous |
+| Login / Register | /Account/Login, /Account/Register | Anonymous |
 | Access Denied | /Account/AccessDenied | All |
-| Dashboard | / | All logged in |
-| About / Contact | /Home/About, /Home/Contact | Everyone |
+| Dashboard | / (signed in) | All logged in |
+| About / Contact | /Home/About, /Home/Contact | Everyone (nav links shown when signed out) |
 | Employees (list, create, details, edit, delete, edit balance) | /Employee/... | Admin |
 | Departments (list, create, details, edit, delete) | /Department/... | Admin |
 | Leave Types (list, create, edit, delete) | /LeaveType/... | Admin |
@@ -264,4 +277,7 @@ All tables also have `created_at` and `updated_at` (DATETIME) except `request_lo
 ---
 
 ## 9. Test Summary
-Testing is on hold until the team confirms the testing deliverables with the professor.
+UI tests (NUnit 4 + Microsoft Playwright, Microsoft Edge) are in the `ELOMS.UITests` project. They
+cover the Login page so far (empty fields, wrong password, unknown username, and sign-in/logout for
+each role); Register comes next. The test plan (TESTQUA format) is kept by the team as
+`ELOMS_Test_Plan.docx`.
