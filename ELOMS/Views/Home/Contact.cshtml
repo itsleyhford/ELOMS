@@ -18,6 +18,13 @@
                 <li><i class="bi bi-telephone"></i><span>(032) 000-0000</span></li>
                 <li><i class="bi bi-clock"></i><span>Office hours: Monday to Friday, 8:00 AM – 5:00 PM</span></li>
             </ul>
+            <h2 class="h5 mt-4 mb-2">Team members (@ProjectTeam.GroupName)</h2>
+            <ul class="list-unstyled mb-0 d-grid gap-2" data-test="contact-team">
+                @foreach (var m in ProjectTeam.Members)
+                {
+                    <li data-test="contact-team-member"><strong>@m.Name</strong> <span class="text-muted">— @m.Role</span></li>
+                }
+            </ul>
         </div>
     </div>
     <div class="col-lg-4">

@@ -3,7 +3,7 @@
 
 Version 0.2 · 2026-12-14 · BSIT Final Project, University of Cebu – Banilad
 
-Authors: Anthony John Plaza, Russle Jude Navarro, Denmark Arenas, Lifford Lawas
+Authors (group Pawerranger): Denmark T. Arenas (Technical Writer, Frontend Developer), Lifford E. Lawas (Backend Developer, Frontend Developer), Russle Jude S. Navarro (Database Administrator, Backend Developer), Anthony John Plaza (Project Manager, QA)
 
 ---
 
@@ -130,7 +130,7 @@ CLAUDE.md (project rules), ASP.NET Core MVC documentation, EF Core documentation
 ### 3.7 Information pages
 | ID | Requirement |
 |---|---|
-| FR-33 | The system shall have About and Contact pages showing application details and contact information. They are linked from the signed-out pages. The authors are named in the project documents, not in the app (team decision). |
+| FR-33 | The system shall have About and Contact pages showing application details, the authors (team names and roles) and contact information. They are linked from the signed-out pages. |
 | FR-42 | The sloth mascot shown on the pages shall react with a short message when tapped or clicked. |
 
 ### 3.8 AI Request Assistant (bonus)

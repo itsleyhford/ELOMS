@@ -3,7 +3,14 @@
 ASP.NET Core MVC (.NET 10) web application for filing and approving leave, overtime and undertime
 requests. Final Project — ASP.NET MVC Web Application (BSIT, University of Cebu – Banilad).
 
-**Authors:** Anthony John Plaza, Russle Jude Navarro, Denmark Arenas, Lifford Lawas
+**Authors (group Pawerranger):**
+
+| Name | Role |
+|---|---|
+| Denmark T. Arenas | Technical Writer, Frontend Developer |
+| Lifford E. Lawas | Backend Developer, Frontend Developer |
+| Russle Jude S. Navarro | Database Administrator, Backend Developer |
+| Anthony John Plaza | Project Manager, QA |
 
 ## 1. Requirements
 
@@ -80,7 +87,7 @@ Inactive), edit the employee and tick **Active**.
 ### Pages at a glance
 
 - **Signed out:** landing page (`/`), Login/Register, About and Contact (what the system does,
-  how a request moves, contact details). About and Contact are linked only from the signed-out pages.
+  how a request moves, the team and contact details). About and Contact are linked only from the signed-out pages.
 - **Signed in:** dashboard with leave balances, leave/overtime/undertime requests, Approvals
   (Manager/Admin), Request History, and for Admin: Employees, Departments and Leave Types.
 - Request lists have a status filter and a search box (reason, employee name, leave type); the
@@ -138,8 +145,8 @@ ELOMS/               the MVC project, same layout as the class sample:
 - `dotnet build` shows warning **NU1902** for MySqlConnector 2.4.0, which Pomelo 9.0.0 brings in.
   Fixing it means adding a direct reference to a newer MySqlConnector, a new package that needs the
   team's approval first (CLAUDE.md §9).
-- The team names are listed in the SRS and test plan documents only, not in the app. The Contact
-  page email and phone are placeholders: edit `ELOMS/Views/Home/Contact.cshtml`.
+- The team names and roles on About and Contact come from `ELOMS/Models/ViewModels/ProjectTeam.cs`.
+  The Contact page email and phone are placeholders: edit `ELOMS/Views/Home/Contact.cshtml`.
 - A leave that crosses New Year (for example Dec 30 to Jan 2) is charged to the balance of the
   start year.
 - Sick leave may be filed more than 30 days late. The rule looks for a leave type named exactly
