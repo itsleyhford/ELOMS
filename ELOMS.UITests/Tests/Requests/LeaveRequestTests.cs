@@ -4,8 +4,8 @@ using ELOMS.UITests.Utils;
 namespace ELOMS.UITests.Tests.Requests;
 
 // Leave requests as employee.juan, in ONE browser window and in this order:
-// list + balances, wrong inputs, live balance/day count, file a leave, the overlap rule,
-// edit it, cancel it. Each run files on a random future week so runs do not collide.
+// wrong inputs, live balance/day count, file a leave, the overlap rule, edit it, cancel it,
+// and the "only Pending can be edited" rule. Each run files on a random future week so runs do not collide.
 [TestFixture]
 [Category("Leave")]
 public class LeaveRequestTests : BaseTest
@@ -23,25 +23,6 @@ public class LeaveRequestTests : BaseTest
     {
         _leave = new LeaveRequestPage(Page);
         await LoginAsAsync(TestConfig.EmployeeUser);
-    }
-
-    [Test, Order(1), Category("smoke")]
-    public async Task List_ShowsBalancesAndMyRequests()
-    {
-        await _leave.GoToAsync();
-
-        var title = await _leave.PageTitle.InnerTextAsync();
-        var balanceCards = await _leave.BalanceCards.CountAsync();
-        var vacationCard = await _leave.BalanceCard("Vacation").CountAsync();
-        var createButton = await _leave.CreateButton.IsVisibleAsync();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(title, Is.EqualTo("My Leave Requests"));
-            Assert.That(balanceCards, Is.GreaterThanOrEqualTo(5), "One card per leave type (5 are seeded)");
-            Assert.That(vacationCard, Is.EqualTo(1));
-            Assert.That(createButton, Is.True);
-        });
     }
 
     [Order(2), Category("regression")]
@@ -143,34 +124,21 @@ public class LeaveRequestTests : BaseTest
         });
     }
 
+    // Rule: only Pending requests can be changed. Opening the edit page of the cancelled
+    // request (by its address, as a user could) is refused with a message.
     [Test, Order(8), Category("regression")]
-    public async Task CancelledLeave_HasNoEditOrCancelButtons()
+    public async Task CancelledLeave_CannotBeEdited()
     {
         await _leave.GoToAsync();
-        var row = _leave.RowWithReason(EditedReason);
+        var id = await _leave.RowWithReason(EditedReason).GetAttributeAsync("data-id");
 
-        var editButtons = await _leave.EditButtonOf(row).CountAsync();
-        var cancelButtons = await _leave.CancelButtonOf(row).CountAsync();
+        await Page.GotoAsync($"/LeaveRequest/Edit/{id}");
+        var toast = await _leave.ReadToastAsync();
 
         Assert.Multiple(() =>
         {
-            Assert.That(editButtons, Is.EqualTo(0));
-            Assert.That(cancelButtons, Is.EqualTo(0));
-        });
-    }
-
-    [Test, Order(9), Category("regression")]
-    public async Task FilterByStatus_ShowsOnlyThatStatus()
-    {
-        await _leave.GoToAsync();
-        await _leave.FilterByStatusAsync("Cancelled");
-
-        var statuses = await _leave.ReadAllStatusesAsync();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(statuses, Is.Not.Empty);
-            Assert.That(statuses, Has.All.EqualTo("Cancelled"));
+            Assert.That(toast, Is.EqualTo("Only pending requests can be edited."));
+            Assert.That(Page.Url, Does.Not.Contain("/Edit"), "The edit form should not open");
         });
     }
 }

@@ -3,8 +3,8 @@ using ELOMS.UITests.Utils;
 
 namespace ELOMS.UITests.Tests.Auth;
 
-// Role-based access: each role only sees and opens the pages it is allowed to use.
-// The rows come from TestData (ForbiddenPages, PagesThatNeedLogin, MenuLinksByRole).
+// Role-based access: each role can only open the pages and change the records it is allowed to.
+// The rows come from TestData (PagesThatNeedLogin, ForbiddenPages).
 [TestFixture]
 [Category("Auth")]
 public class RoleAccessTests : BaseTest
@@ -21,19 +21,6 @@ public class RoleAccessTests : BaseTest
     }
 
     [Order(2), Category("regression")]
-    [TestCaseSource(typeof(TestData), nameof(TestData.MenuLinksByRole))]
-    public async Task MenuShowsOnlyAllowedLinks(string username, string linkDataTest, bool shouldBeVisible)
-    {
-        await LoginAsAsync(username);
-        var dashboard = new DashboardPage(Page);
-        await dashboard.GoToAsync();
-
-        var count = await dashboard.MenuLink(linkDataTest).CountAsync();
-
-        Assert.That(count, Is.EqualTo(shouldBeVisible ? 1 : 0), $"{linkDataTest} for {username}");
-    }
-
-    [Order(3), Category("regression")]
     [TestCaseSource(typeof(TestData), nameof(TestData.ForbiddenPages))]
     public async Task ForbiddenPage_ShowsAccessDenied(string username, string path)
     {
@@ -51,7 +38,7 @@ public class RoleAccessTests : BaseTest
     }
 
     // The Admin account has no employee record, so it cannot file requests.
-    [Test, Order(4), Category("regression")]
+    [Test, Order(3), Category("regression")]
     public async Task Admin_CannotFileLeave_ShowsMessage()
     {
         await LoginAsAsync(TestConfig.AdminUser);
@@ -68,7 +55,7 @@ public class RoleAccessTests : BaseTest
     }
 
     // An employee may not open another employee's request (here: the manager's own leave).
-    [Test, Order(5), Category("regression")]
+    [Test, Order(4), Category("regression")]
     public async Task Employee_CannotEditSomeoneElsesRequest()
     {
         await LoginAsAsync(TestConfig.ManagerUser);

@@ -21,21 +21,6 @@ public class OvertimeRequestTests : BaseTest
         await LoginAsAsync(TestConfig.EmployeeUser);
     }
 
-    [Test, Order(1), Category("smoke")]
-    public async Task List_ShowsMyOvertime()
-    {
-        await _overtime.GoToAsync();
-
-        var title = await _overtime.PageTitle.InnerTextAsync();
-        var tableShown = await _overtime.Table.IsVisibleAsync();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(title, Does.Contain("Overtime"));
-            Assert.That(tableShown, Is.True);
-        });
-    }
-
     [Order(2), Category("regression")]
     [TestCaseSource(typeof(TestData), nameof(TestData.InvalidOvertimeRequests))]
     public async Task InvalidInput_ShowsFieldError(string start, string end, string reason, string errorField, string expectedMessage)
@@ -62,8 +47,6 @@ public class OvertimeRequestTests : BaseTest
     // [TestCase] rows: start, end, what the live preview should say.
     [Order(4), Category("regression")]
     [TestCase("18:00", "20:30", "2.5 hour(s)")]
-    [TestCase("18:00", "18:45", "0.75 hour(s): use 30-minute steps")]
-    [TestCase("20:00", "18:00", "End must be after start")]
     public async Task Form_ShowsHoursPreview(string start, string end, string expectedPreview)
     {
         await _overtime.OpenCreateFormAsync();

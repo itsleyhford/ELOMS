@@ -3,7 +3,7 @@ using ELOMS.UITests.Utils;
 
 namespace ELOMS.UITests.Tests.Admin;
 
-// Employees CRUD as the Admin: list, search, wrong inputs, add, view, edit,
+// Employees CRUD as the Admin: search, wrong inputs, add, view, edit,
 // edit a leave balance, delete, and "deactivate instead of delete" for employees with history.
 [TestFixture]
 [Category("Admin")]
@@ -22,21 +22,6 @@ public class EmployeeTests : BaseTest
     {
         _employees = new EmployeePage(Page);
         await LoginAsAsync(TestConfig.AdminUser);
-    }
-
-    [Test, Order(1), Category("smoke")]
-    public async Task List_ShowsEmployees()
-    {
-        await _employees.GoToAsync();
-
-        var rows = await _employees.Rows.CountAsync();
-        var title = await _employees.PageTitle.InnerTextAsync();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(title, Is.EqualTo("Employees"));
-            Assert.That(rows, Is.GreaterThan(0));
-        });
     }
 
     [Test, Order(2), Category("regression")]

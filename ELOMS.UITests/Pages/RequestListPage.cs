@@ -114,6 +114,21 @@ public class LeaveRequestPage : RequestListPage
         await ReasonInput.FillAsync(reason);
     }
 
+    /// <summary>
+    /// Reads how many days of a leave type are left for the year of the given date. It opens the
+    /// form, enters the date first and then picks the leave type, so the balance box loads the
+    /// balance of that year (it shows e.g. "13 of 15 day(s) left (2027)"). Nothing is submitted.
+    /// </summary>
+    public async Task<decimal> ReadRemainingBalanceAsync(string leaveType, DateTime date)
+    {
+        await OpenCreateFormAsync();
+        await StartDateInput.FillAsync(Utils.TestData.ForDateInput(date));
+        await LeaveTypeSelect.SelectOptionAsync(new SelectOptionValue { Label = leaveType });
+        await BalanceBox.Filter(new() { HasText = $"left ({date.Year})" }).WaitForAsync();
+        var remaining = await BalanceRemaining.InnerTextAsync();
+        return decimal.Parse(remaining, System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     /// <summary>Opens the form, fills it and presses Submit.</summary>
     public async Task FileLeaveAsync(string leaveType, DateTime start, DateTime end, string reason)
     {

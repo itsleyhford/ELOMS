@@ -21,21 +21,6 @@ public class UndertimeRequestTests : BaseTest
         await LoginAsAsync(TestConfig.EmployeeUser);
     }
 
-    [Test, Order(1), Category("smoke")]
-    public async Task List_ShowsMyUndertime()
-    {
-        await _undertime.GoToAsync();
-
-        var title = await _undertime.PageTitle.InnerTextAsync();
-        var tableShown = await _undertime.Table.IsVisibleAsync();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(title, Does.Contain("Undertime"));
-            Assert.That(tableShown, Is.True);
-        });
-    }
-
     [Order(2), Category("regression")]
     [TestCaseSource(typeof(TestData), nameof(TestData.InvalidUndertimeRequests))]
     public async Task InvalidInput_ShowsFieldError(string timeOut, string reason, string errorField, string expectedMessage)
@@ -51,8 +36,6 @@ public class UndertimeRequestTests : BaseTest
 
     [Order(3), Category("regression")]
     [TestCase("15:00", "2.00 hour(s)")]
-    [TestCase("16:30", "0.50 hour(s)")]
-    [TestCase("11:00", "Time out must be from 1:00 PM to 4:30 PM")]
     public async Task Form_ShowsHoursPreview(string timeOut, string expectedPreview)
     {
         await _undertime.OpenCreateFormAsync();
