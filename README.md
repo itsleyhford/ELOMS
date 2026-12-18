@@ -100,8 +100,11 @@ Inactive), edit the employee and tick **Active**.
 ## 5. Testing
 
 UI tests (NUnit + Playwright, TESTQUA course style) are in the `ELOMS.UITests` project, next to
-`ELOMS` in the same solution. They cover the Login page so far; Register comes next. See
-[ELOMS.UITests/README.md](ELOMS.UITests/README.md) for how to run them in Visual Studio or VS Code.
+`ELOMS` in the same solution: 69 automated test cases over five features (authentication and access
+control, leave requests, overtime and undertime requests, request approval, employee management).
+The test plan with every test case and the final execution results is
+[docs/ELOMS_Test_Plan.pdf](docs/ELOMS_Test_Plan.pdf) (also `.docx`; screenshots in `docs/test-evidence/`).
+See [ELOMS.UITests/README.md](ELOMS.UITests/README.md) for how to run the tests in Visual Studio or VS Code.
 
 ## 6. Project structure
 

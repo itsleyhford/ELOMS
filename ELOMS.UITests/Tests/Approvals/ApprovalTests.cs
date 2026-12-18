@@ -4,12 +4,14 @@ using ELOMS.UITests.Utils;
 namespace ELOMS.UITests.Tests.Approvals;
 
 // The full approval flow in ONE browser window:
-//   1. employee.juan files an overtime, an undertime and a leave request
+//   1. employee.juan files an overtime, an undertime and two leave requests
 //   2. manager.it (Juan's manager) sees them in the Approvals queue
 //   3. rejecting without remarks is blocked
-//   4. the overtime and undertime are approved, the leave is rejected with remarks
-//   5. Juan sees the decisions in Request History
-// Approving overtime/undertime does not use up leave balance, so the test can run again and again.
+//   4. the overtime, undertime and one leave are approved, the other leave is rejected with remarks
+//   5. approving the leave takes its day off Juan's leave balance
+//   6. Juan sees the decisions in Request History
+// The approved leave is filed on a random Monday 2 to 8 years ahead, so each run uses one
+// Vacation day of a far-future year and the test can run again and again.
 [TestFixture]
 [Category("Approval")]
 public class ApprovalTests : BaseTest
@@ -18,8 +20,13 @@ public class ApprovalTests : BaseTest
     private static readonly string OvertimeReason = $"UI approval overtime {Stamp}";
     private static readonly string UndertimeReason = $"UI approval undertime {Stamp}";
     private static readonly string LeaveReason = $"UI approval leave {Stamp}";
+    private static readonly string ApprovedLeaveReason = $"UI approved leave {Stamp}";
     private const string RejectRemarks = "Please file this on another week.";
 
+    // The leave that gets approved: one working day (a Monday), and Juan's Vacation balance
+    // for that year as read before the approval (saved by test 1, checked by test 6).
+    private static readonly DateTime ApprovedLeaveDay = TestData.RandomFarFutureMonday();
+    private static decimal _vacationLeftBeforeApproval;
     private ApprovalPage _approvals = null!;
 
     [SetUp]
@@ -29,7 +36,7 @@ public class ApprovalTests : BaseTest
     }
 
     [Test, Order(1), Category("smoke")]
-    public async Task Employee_FilesThreeRequests()
+    public async Task Employee_FilesFourRequests()
     {
         await LoginAsAsync(TestConfig.EmployeeUser);
 
@@ -42,12 +49,17 @@ public class ApprovalTests : BaseTest
         var undertimeToast = await undertime.ReadToastAsync();
 
         var leave = new LeaveRequestPage(Page);
-        var monday = TestData.RandomFutureMonday();
-        await leave.FileLeaveAsync("Vacation", monday, monday, LeaveReason);
+        var otherMonday = ApprovedLeaveDay.AddDays(7);      // a different week, so the two leaves never overlap
+        await leave.FileLeaveAsync("Vacation", otherMonday, otherMonday, LeaveReason);
         var leaveToast = await leave.ReadToastAsync();
+
+        await leave.FileLeaveAsync("Vacation", ApprovedLeaveDay, ApprovedLeaveDay, ApprovedLeaveReason);
+        var approvedLeaveToast = await leave.ReadToastAsync();
+        _vacationLeftBeforeApproval = await leave.ReadRemainingBalanceAsync("Vacation", ApprovedLeaveDay);
 
         Assert.Multiple(() =>
         {
+            Assert.That(approvedLeaveToast, Does.Contain("Leave request submitted (1 working day/s)"));
             Assert.That(overtimeToast, Does.Contain("Overtime request submitted"));
             Assert.That(undertimeToast, Does.Contain("Undertime request submitted"));
             Assert.That(leaveToast, Does.Contain("Leave request submitted"));
@@ -66,7 +78,7 @@ public class ApprovalTests : BaseTest
 
         Assert.Multiple(() =>
         {
-            Assert.That(rows, Is.EqualTo(3), "Overtime + undertime + leave");
+            Assert.That(rows, Is.EqualTo(4), "Overtime + undertime + 2 leave requests");
             Assert.That(employees, Has.All.EqualTo(TestConfig.EmployeeFullName));
             Assert.That(statuses, Has.All.EqualTo("Pending"));
         });
@@ -124,7 +136,29 @@ public class ApprovalTests : BaseTest
         });
     }
 
+    // Business rule: approving a leave deducts its working days from the employee's balance.
     [Test, Order(6), Category("smoke")]
+    public async Task ApproveLeave_DeductsTheDaysFromTheBalance()
+    {
+        await LoginAsAsync(TestConfig.ManagerUser);
+        await _approvals.SearchAsync(ApprovedLeaveReason);
+
+        await _approvals.ApproveAsync(ApprovedLeaveReason, "Enjoy your day off");
+        var status = await _approvals.StatusOf(_approvals.RowWithReason(ApprovedLeaveReason)).InnerTextAsync();
+
+        await LoginAsAsync(TestConfig.EmployeeUser);
+        var leave = new LeaveRequestPage(Page);
+        var vacationLeftAfter = await leave.ReadRemainingBalanceAsync("Vacation", ApprovedLeaveDay);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(status, Is.EqualTo("Approved"));
+            Assert.That(vacationLeftAfter, Is.EqualTo(_vacationLeftBeforeApproval - 1),
+                "One working day should be taken off the Vacation balance");
+        });
+    }
+
+    [Test, Order(7), Category("smoke")]
     public async Task Reject_WithRemarks_ChangesStatusToRejected()
     {
         await LoginAsAsync(TestConfig.ManagerUser);
@@ -138,7 +172,7 @@ public class ApprovalTests : BaseTest
         Assert.That(status, Is.EqualTo("Rejected"));
     }
 
-    [Test, Order(7), Category("regression")]
+    [Test, Order(8), Category("regression")]
     public async Task ProcessedRequests_LeaveTheQueue()
     {
         await LoginAsAsync(TestConfig.ManagerUser);
@@ -154,7 +188,7 @@ public class ApprovalTests : BaseTest
         });
     }
 
-    [Test, Order(8), Category("regression")]
+    [Test, Order(9), Category("regression")]
     public async Task Employee_SeesTheDecisionsInHistory()
     {
         await LoginAsAsync(TestConfig.EmployeeUser);
@@ -166,17 +200,19 @@ public class ApprovalTests : BaseTest
         var leaveRow = history.RowWithReason(LeaveReason);
         var leaveStatus = await history.StatusOf(leaveRow).InnerTextAsync();
         var processedBy = await history.ProcessedByOf(leaveRow).InnerTextAsync();
+        var approvedLeaveStatus = await history.StatusOf(history.RowWithReason(ApprovedLeaveReason)).InnerTextAsync();
 
         Assert.Multiple(() =>
         {
             Assert.That(overtimeStatus, Is.EqualTo("Approved"));
             Assert.That(undertimeStatus, Is.EqualTo("Approved"));
             Assert.That(leaveStatus, Is.EqualTo("Rejected"));
+            Assert.That(approvedLeaveStatus, Is.EqualTo("Approved"));
             Assert.That(processedBy, Is.EqualTo(TestConfig.ManagerFullName));
         });
     }
 
-    [Test, Order(9), Category("regression")]
+    [Test, Order(10), Category("regression")]
     public async Task RejectedLeave_ShowsRemarksAndTimeline()
     {
         await LoginAsAsync(TestConfig.EmployeeUser);

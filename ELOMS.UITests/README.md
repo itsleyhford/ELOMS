@@ -1,9 +1,11 @@
 # ELOMS.UITests — UI tests (NUnit + Playwright)
 
-Automated browser tests for **every ELOMS feature**, written in the style of the course
-sample (TESTQ): a `BasePage` with one page object per screen, test classes in a folder per
-area, a test-data class that feeds `[TestCaseSource]`, `[TestCase]` rows for wrong inputs, and
-`[Category("smoke")]` / `[Category("regression")]` tags.
+Automated browser tests for the **five features** selected in the test plan
+(`docs/ELOMS_Test_Plan.docx` / `.pdf`). Every test run is one documented test case
+(TC-01 to TC-69), written in the style of the course sample (TESTQ): a `BasePage` with one page
+object per screen, test classes in a folder per area, a test-data class that feeds
+`[TestCaseSource]`, `[TestCase]` rows for wrong inputs, and `[Category("smoke")]` /
+`[Category("regression")]` tags.
 
 The project sits in `ELOMS.sln` next to the `ELOMS` app, but it does not reference the app: it
 opens Microsoft Edge and tests the app while the app is running.
@@ -17,34 +19,28 @@ ELOMS.UITests/
 │   └── TestData.cs            data for [TestCaseSource]: wrong inputs, role rules, dates
 ├── Pages/                     page objects (locators + actions), all inherit BasePage
 │   ├── BasePage.cs            navbar, toast, field errors, GoToAsync
-│   ├── LoginPage.cs  RegisterPage.cs  DashboardPage.cs  PublicPages.cs (Landing/About/Contact/AccessDenied)
+│   ├── LoginPage.cs  AccessDeniedPage.cs
 │   ├── RequestListPage.cs     shared Leave/Overtime/Undertime list + form (+ the 3 page classes)
 │   ├── ApprovalPage.cs  RequestHistoryPage.cs
-│   └── AdminPages.cs          EmployeePage, DepartmentPage, LeaveTypePage
+│   └── EmployeePage.cs
 └── Tests/
     ├── BaseTest.cs            ONE browser window per test class + LoginAsAsync / LogoutAsync
-    ├── Auth/        LoginTests, RegisterTests, RoleAccessTests
-    ├── Public/      PublicPagesTests       (landing, About, Contact, links only when signed out)
-    ├── Dashboard/   DashboardTests
-    ├── Requests/    LeaveRequestTests, OvertimeRequestTests, UndertimeRequestTests
-    ├── Approvals/   ApprovalTests          (employee files -> manager approves/rejects -> history)
-    ├── History/     RequestHistoryTests
-    └── Admin/       EmployeeTests, DepartmentTests, LeaveTypeTests
+    ├── Auth/        LoginTests, RoleAccessTests                         F-01
+    ├── Requests/    LeaveRequestTests                                   F-02
+    │                OvertimeRequestTests, UndertimeRequestTests         F-03
+    ├── Approvals/   ApprovalTests                                       F-04
+    └── Admin/       EmployeeTests                                       F-05
 ```
 
-## What is tested (about 144 test runs)
+## What is tested (69 test runs = TC-01 to TC-69)
 
-| Folder / class | Checks |
-|---|---|
-| Auth/LoginTests | empty fields, wrong password, unknown user, inactive account, valid login + logout for each role |
-| Auth/RegisterTests | 8 wrong inputs, valid sign-up, blocked until HR activates, Admin activates it, then it can sign in |
-| Auth/RoleAccessTests | anonymous users sent to login, menu links per role, Access denied pages, Admin cannot file, no editing other people's requests |
-| Public/PublicPagesTests | landing buttons, About + Contact with the 4 team members, About/Contact links hidden once signed in |
-| Dashboard/DashboardTests | cards and quick buttons for Employee, Manager and Admin |
-| Requests/Leave, Overtime, Undertime | list, wrong inputs (data-driven), live balance / hours preview, file, overlap rule, edit, cancel, status filter |
-| Approvals/ApprovalTests | queue, reject needs remarks, approve, reject, queue empties, employee sees decision + timeline |
-| History/RequestHistoryTests | own requests only, filter by type / status / department, empty search, timeline |
-| Admin/Employee, Department, LeaveType | list, search, wrong inputs, add, details, edit, edit balance, delete, "cannot delete while in use" |
+| Feature | Test classes | Runs | Checks |
+|---|---|---|---|
+| F-01 User Authentication and Access Control | Auth/LoginTests, Auth/RoleAccessTests | 16 | required fields, wrong password, unknown user, inactive account, login + logout per role, protected pages, Access denied per role, Admin cannot file, no opening other people's requests |
+| F-02 Leave Request | Requests/LeaveRequestTests | 13 | 7 broken filing rules (incl. balance exceeded), live balance and working days, file, overlap rule, edit, cancel, cancelled request cannot be edited |
+| F-03 Overtime and Undertime Request | Requests/OvertimeRequestTests, UndertimeRequestTests | 18 | hour limits just outside the boundaries, 30-day limit, reason rules, hours preview, file, edit (hours recomputed), cancel |
+| F-04 Request Approval | Approvals/ApprovalTests | 11 | queue shows only the department and never your own, reject needs remarks, approve, approving leave deducts the balance, reject, queue empties, employee sees decisions + timeline |
+| F-05 Employee Management | Admin/EmployeeTests | 11 | search, 4 wrong inputs, add, details match, edit, change allocation, delete vs. deactivate when there is history |
 
 Every test class opens **one** Edge window and its tests run top to bottom with `[Order]`, so you
 can watch the flow (for example: file a leave, edit it, cancel it). Each test follows
@@ -52,9 +48,9 @@ Find → Act → Read → Compare and ends with `Assert.That` (inside `Assert.Mu
 several things).
 
 The tests can be run again and again on the same database: names, emails and reasons carry a
-time stamp, leave is filed on a random future week, and only overtime/undertime are approved (so
-no leave balance is used up). Each run does leave a few test rows behind (a registered account,
-some cancelled / approved / rejected requests).
+time stamp, leave is filed on a random future week, and the one leave that gets approved is on a
+random Monday 2 to 8 years ahead (one Vacation day of that far-off year). Each run does leave a
+few test rows behind (some cancelled / approved / rejected requests).
 
 You need the ELOMS database set up with `database/01_create_database.sql` and
 `database/02_seed_data.sql` (demo password `Demo@1234`), and MySQL running.
@@ -87,8 +83,8 @@ stop the app, build, and start it again.
    dotnet test ELOMS.UITests                                    # everything
    dotnet test ELOMS.UITests --filter "TestCategory=smoke"      # quick check of the main paths
    dotnet test ELOMS.UITests --filter "TestCategory=regression" # wrong inputs and rules
-   dotnet test ELOMS.UITests --filter "TestCategory=Leave"      # one feature: Auth, Public, Dashboard,
-                                                                #   Leave, Overtime, Undertime, Approval, History, Admin
+   dotnet test ELOMS.UITests --filter "TestCategory=Leave"      # one area: Auth, Leave, Overtime,
+                                                                #   Undertime, Approval, Admin
    dotnet test ELOMS.UITests --filter "FullyQualifiedName~ApprovalTests"   # one class
    ```
 

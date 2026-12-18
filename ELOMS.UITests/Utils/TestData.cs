@@ -26,6 +26,17 @@ public static class TestData
         return monday.AddDays(7 * Random.Next(10, 50));
     }
 
+    /// <summary>
+    /// A Monday 2 to 8 years from now, picked at random (about 300 possible Mondays). Used for the
+    /// leave that gets APPROVED: an approved leave stays on the calendar, so later runs must pick
+    /// other dates, and each year has its own fresh balance.
+    /// </summary>
+    public static DateTime RandomFarFutureMonday()
+    {
+        var monday = NextWeekday(DateTime.Today, DayOfWeek.Monday);
+        return monday.AddDays(7 * Random.Next(104, 416));
+    }
+
     /// <summary>The next given weekday after the date, e.g. the next Saturday.</summary>
     public static DateTime NextWeekday(DateTime from, DayOfWeek day)
     {
@@ -83,53 +94,21 @@ public static class TestData
     }
 
     // ------------------------------------------------------------------
-    // Register: wrong inputs. Columns: field to change, value, field with the error, message.
-    // Every other field keeps a valid value.
-    // ------------------------------------------------------------------
-    public static IEnumerable<TestCaseData> InvalidRegistrations()
-    {
-        yield return new TestCaseData("FirstName", "", "FirstName", "First name is required.");
-        yield return new TestCaseData("Email", "not-an-email", "Email", "Enter a valid email address.");
-        yield return new TestCaseData("Email", "juan.delapena@eloms.test", "Email", "This email is already registered.");
-        yield return new TestCaseData("Username", "ab", "Username", "Username must be 4 to 50 characters.");
-        yield return new TestCaseData("Username", "juan dela cruz", "Username", "Use letters, numbers, dots, dashes or underscores only.");
-        yield return new TestCaseData("Username", "employee.juan", "Username", "This username is already taken.");
-        yield return new TestCaseData("Password", "short", "Password", "Password must be at least 8 characters.");
-        yield return new TestCaseData("ConfirmPassword", "Different@1234", "ConfirmPassword", "Passwords do not match.");
-    }
-
-    // ------------------------------------------------------------------
     // Role access: pages a role is NOT allowed to open. Columns: user, URL.
     // ------------------------------------------------------------------
     public static IEnumerable<TestCaseData> ForbiddenPages()
     {
         yield return new TestCaseData(TestConfig.EmployeeUser, "/Approval");
         yield return new TestCaseData(TestConfig.EmployeeUser, "/Employee");
-        yield return new TestCaseData(TestConfig.EmployeeUser, "/Department");
-        yield return new TestCaseData(TestConfig.EmployeeUser, "/LeaveType");
         yield return new TestCaseData(TestConfig.ManagerUser, "/Employee");
-        yield return new TestCaseData(TestConfig.ManagerUser, "/Department");
-        yield return new TestCaseData(TestConfig.ManagerUser, "/LeaveType");
     }
 
     /// <summary>Pages that need a login. An anonymous visitor is sent to the login page.</summary>
     public static IEnumerable<TestCaseData> PagesThatNeedLogin()
     {
-        foreach (var path in new[] { "/LeaveRequest", "/OvertimeRequest", "/UndertimeRequest", "/RequestHistory", "/Approval", "/Employee" })
+        foreach (var path in new[] { "/LeaveRequest", "/Approval", "/Employee" })
         {
             yield return new TestCaseData(path);
         }
-    }
-
-    /// <summary>Which menu links each role sees. Columns: user, link data-test, should it be visible.</summary>
-    public static IEnumerable<TestCaseData> MenuLinksByRole()
-    {
-        yield return new TestCaseData(TestConfig.EmployeeUser, "nav-approvals", false);
-        yield return new TestCaseData(TestConfig.EmployeeUser, "nav-admin", false);
-        yield return new TestCaseData(TestConfig.EmployeeUser, "nav-requests", true);
-        yield return new TestCaseData(TestConfig.ManagerUser, "nav-approvals", true);
-        yield return new TestCaseData(TestConfig.ManagerUser, "nav-admin", false);
-        yield return new TestCaseData(TestConfig.AdminUser, "nav-approvals", true);
-        yield return new TestCaseData(TestConfig.AdminUser, "nav-admin", true);
     }
 }
